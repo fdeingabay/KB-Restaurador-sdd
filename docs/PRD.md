@@ -48,7 +48,8 @@ sus dictámenes, y por qué no cuando no lo hace.
   una obra de cada proceso marcado como presente en el acervo (RF-21), y el umbral que el
   restaurador acordó al empezar (D-04; **80 %** si no fijó otro), al ejecutarlo contra la base hay
   **0 resultados incompatibles** y el resultado es **mismo proceso** (RF-29) en al menos ese
-  porcentaje de obras, según el resumen de RF-31. *No cumplirlo no es un fallo del software:
+  porcentaje de obras, según el resumen de RF-31. Que el conjunto tenga al menos una obra de cada
+  proceso del acervo lo comprueba el restaurador; la aplicación no lo verifica. *No cumplirlo no es un fallo del software:
   señala que falta conocimiento o que el esquema no alcanza. Es la pregunta que este MVP existe
   para responder. La corrección del software la verifican AC-37 y AC-38.*
 - **Que la base sea suya**: sus criterios de discriminación, no un volcado del Atlas.
@@ -72,16 +73,33 @@ sus dictámenes, y por qué no cuando no lo hace.
   `api/images/process-search?items=<id del valor>`, y registrar qué especímenes tienen ese
   valor.
 - **RF-04** — El sistema debe registrar la ingesta como una **instantánea identificada**:
-  fecha, URL y hash de cada recurso descargado.
+  fecha, URL y hash de cada recurso descargado. Un recurso cuenta como descargado solo cuando su
+  archivo y su hash quedaron guardados juntos; uno a medio guardar por un corte no cuenta y se
+  vuelve a pedir al reanudar (RF-06). El hash se calcula y se compara al guardar cada recurso;
+  después no se vuelve a verificar: queda como constancia de qué se descargó.
 - **RF-05** — El sistema debe vincular cada dato importado con la instantánea de la que salió.
 - **RF-06** — El sistema debe reanudar una ingesta interrumpida sin volver a descargar los
-  recursos ya obtenidos.
+  recursos ya obtenidos. Cuenta como **corte** reanudable: el cierre de la aplicación, la falta
+  de respuesta, el tiempo de espera agotado, un error del servidor o un pedido de bajar el
+  ritmo. Ante un corte, la ingesta se detiene sin reintentar por su cuenta, conserva lo
+  descargado y avisa que se puede volver a iniciar. Un recurso inexistente o con un formato que
+  no se reconoce no es un corte: se trata como RF-34.
 - **RF-07** — El sistema debe mostrar, después de cada pedido de la ingesta, la cantidad de
-  recursos descargados y, una vez conocidas las facetas, el total a descargar.
+  recursos descargados y, una vez conocidas las facetas, el total a descargar. El total cuenta
+  todos los recursos de la ingesta: el de facetas, el de catálogo y una búsqueda por cada valor
+  de cada faceta, incluido `Unknown`. Si la ingesta se
+  detiene por un corte (RF-06), el progreso queda a la vista con lo descargado y el total; al
+  reabrir la aplicación con una ingesta sin completar, la pantalla principal lo indica con ese
+  mismo progreso y ofrece retomarla.
 - **RF-34** — El sistema debe interrumpir la ingesta, con un mensaje que nombre el dato, si
   `filters` trae una faceta que no está en la tabla de RF-13 o si una búsqueda de RF-03 nombra
   un espécimen que no está en el catálogo de RF-02; en los dos casos no queda ninguna
-  instantánea completa.
+  instantánea completa. Se interrumpe igual, nombrando el dato, ante un recurso inexistente; uno
+  con estructura o tipos que no se reconocen o más grande que un límite de tamaño; un id repetido
+  de faceta, valor, proceso o espécimen; o un espécimen que figura en más de un proceso. Un
+  proceso sin especímenes o un nombre vacío no interrumpen: se registran tal como llegaron. La
+  interrupción descarta la instantánea en curso y sus recursos descargados, y el siguiente
+  intento empieza de cero: no se reanuda según RF-06.
 
 ### Vocabulario
 
@@ -89,7 +107,8 @@ sus dictámenes, y por qué no cuando no lo hace.
   nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
   que arbitrar.*
 - **RF-12** — El sistema debe permitir cargar y modificar, de forma opcional, un término en
-  español para cada valor del vocabulario.
+  español para cada valor del vocabulario. Dejar el término vacío (o solo con espacios) lo quita:
+  el valor vuelve a mostrarse solo con su término del Atlas.
 - **RF-33** — El sistema debe excluir del vocabulario de cada faceta el valor que el Atlas
   llama `Unknown`: no aparece en la ficha, no se clasifica y no se puede elegir como
   observación de una obra. Se registra en la instantánea como cualquier otro valor (RF-01), y
@@ -117,14 +136,17 @@ sus dictámenes, y por qué no cuando no lo hace.
   faceta, agregando los valores de sus especímenes.
 - **RF-15** — El sistema debe indicar, para cada valor del vocabulario de la faceta, en cuántos
   de los especímenes del proceso aparece (N de M; 0 de M si no está en el borrador). Un espécimen
-  cuenta para un valor si tiene ese valor.
+  cuenta para un valor si tiene ese valor. Los valores de cada faceta, en la ficha y en el
+  formulario de obra (RF-25), van en el orden de `filters`.
 - **RF-16** — El sistema debe permitir clasificar, para cada proceso, cada valor del
   vocabulario de cada faceta, esté o no en su borrador, como **típico** (lo que se
   espera del proceso), **posible** (ocurre, pero no es característico), **excluyente** (es
   incompatible con el proceso y lo descarta) o **sin datos** (no determinado). Ningún par pasa a
   excluyente si el restaurador no lo clasifica así.
 - **RF-17** — El sistema debe permitir cambiar en cualquier momento la clasificación de un par
-  ya clasificado; pasarlo a **sin datos** retira la afirmación.
+  ya clasificado; pasarlo a **sin datos** retira la afirmación. Al pasarlo entre **típico**,
+  **posible** y **excluyente**, la fuente anterior (y su justificación) queda precargada y el
+  restaurador puede cambiarla antes de guardar (RF-19).
 - **RF-18** — El sistema debe permitir clasificar los pares de un proceso en forma parcial, sin
   obligar a recorrerlos todos de una vez; los pares no clasificados figuran como **sin datos**.
 - **RF-19** — El sistema debe exigir fuente en toda afirmación: **Atlas**, que registra la
@@ -139,40 +161,64 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **RF-22** — El sistema debe permitir filtrar la lista de procesos para mostrar solo los
   marcados como presentes en el acervo.
 - **RF-23** — El sistema debe permitir buscar procesos por una parte de su nombre, sin distinguir
-  mayúsculas.
+  mayúsculas. Los procesos se listan agrupados por sección y, dentro de cada una, en el orden del
+  catálogo de RF-02; la búsqueda y el filtro de RF-22 conservan ese orden. Con el texto de
+  búsqueda vacío, la lista muestra todos los procesos. La búsqueda y el filtro de acervo se
+  combinan: con los dos activos, la lista muestra solo los procesos del acervo cuyo nombre
+  contiene el texto.
 - **RF-24** — El sistema debe abrir, al iniciar, la ficha del último proceso que el restaurador
-  tenía abierto; si nunca abrió ninguna, debe abrir la pantalla principal.
+  tenía abierto; si nunca abrió ninguna, debe abrir la pantalla principal. Mientras no haya una
+  instantánea completa, la pantalla principal muestra la atribución, la acción para iniciar (o
+  retomar) la ingesta y su progreso; la lista de procesos, las fichas y el conjunto de control no
+  están disponibles, y se indica que primero hay que completar la ingesta.
 
 ### Validación
 
 - **RF-25** — El sistema debe permitir cargar, por formulario y obra por obra, un **conjunto de
-  control**: obras que el restaurador ya dictaminó, cada una con el proceso que él determinó y
-  sus observaciones por faceta, elegidas del vocabulario, con uno o más valores en cada
-  faceta observada y la posibilidad de dejar facetas sin observar.
-- **RF-26** — El sistema debe rechazar el guardado de una obra sin proceso dictaminado, sin
-  ningún valor observado o con algún valor fuera del vocabulario.
-- **RF-27** — El sistema debe permitir editar los valores y el proceso dictaminado de una obra
-  del conjunto de control, con las mismas reglas de RF-26.
+  control**: obras que el restaurador ya dictaminó, cada una con un **identificador** corto que
+  él escribe (p. ej. su número de inventario), el proceso que él determinó y sus observaciones
+  por faceta, elegidas del vocabulario, con uno o más valores en cada faceta observada y la
+  posibilidad de dejar facetas sin observar. La lista del conjunto y el reporte de cada
+  ejecución nombran cada obra por su identificador; es solo una etiqueta, sin vínculo con el
+  inventario del museo.
+- **RF-26** — El sistema debe rechazar el guardado de una obra sin identificador, con un
+  identificador que ya tiene otra obra del conjunto, sin proceso dictaminado, sin ningún valor
+  observado o con algún valor fuera del vocabulario.
+- **RF-27** — El sistema debe permitir editar el identificador, los valores y el proceso
+  dictaminado de una obra del conjunto de control, con las mismas reglas de RF-26.
 - **RF-28** — El sistema debe permitir borrar una obra del conjunto de control.
 - **RF-29** — El sistema debe ejecutar el conjunto de control contra la base y reportar, obra por
-  obra, uno de tres resultados, según esta regla:
+  obra, uno de tres resultados, según esta regla. Intervienen todos los procesos del catálogo,
+  estén o no marcados en el acervo (RF-21).
   1. **Descarte.** Un proceso queda descartado si alguno de los valores observados en la obra es
      **excluyente** para él, en cualquier faceta de cualquier vista. Solo lo excluyente
      descarta: un valor típico, posible o sin datos no descarta. Una faceta no observada en la
      obra no interviene.
   2. **Orden.** Los procesos no descartados se ordenan por la cantidad de valores observados en
      la obra que la base registra como **típicos** de ese proceso y, a igualdad, por la cantidad
-     de **posibles**. Todas las facetas cuentan por igual.
+     de **posibles**. Cada valor observado suma por separado: una faceta con dos valores típicos
+     aporta 2. Todas las facetas cuentan por igual: no hay pesos por faceta ni por vista. Los
+     procesos que empatan en típicos y en posibles comparten el mismo puesto y, dentro de él, se
+     listan por nombre de la A a la Z; el puesto siguiente salta los ocupados (dos en el 1.º, el
+     próximo es 3.º).
   3. **Resultado**, respecto del proceso que dictaminó el restaurador:
      - **mismo proceso**: queda primero en el orden y ningún otro empata con él;
      - **candidatos que lo contienen**: no fue descartado, pero no queda primero o empata;
      - **incompatible**: fue descartado, incluido el caso en que no queda ningún candidato.
+
+  Con el conjunto de control vacío, la ejecución no está disponible y el sistema avisa que hace
+  falta al menos una obra.
 - **RF-30** — El sistema debe explicar cada resultado: qué observación descartó qué procesos y qué
   afirmación lo sustenta, y, para cada candidato no descartado, qué valores observados
-  coincidieron como típicos y cuáles como posibles. Un resultado sin explicación no sirve para
-  corregir la base.
+  coincidieron como típicos y cuáles como posibles. La explicación lista todos los candidatos en
+  el orden de RF-29, incluidos los que no tienen ningún valor típico ni posible, que figuran con
+  0 y 0. Si varias observaciones descartan al mismo proceso, se citan todas, cada una con su
+  afirmación y su fuente. Un resultado sin explicación no sirve para corregir la base.
 - **RF-31** — El sistema debe mostrar, en cada ejecución del conjunto de control, la cantidad y el
-  porcentaje de obras con cada uno de los tres resultados de RF-29.
+  porcentaje de obras con cada uno de los tres resultados de RF-29. Cada porcentaje se calcula
+  sobre el total de obras de la ejecución y se muestra con un decimal, redondeado al más cercano
+  (las mitades hacia arriba); por el redondeo, la suma de los tres puede no dar exactamente
+  100,0 %.
 
 ### Atribución
 
@@ -187,16 +233,28 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 - **RNF-01** — Ejecutable portable: se abre con doble clic, sin instalación y sin permisos de
   administrador. Desde el doble clic hasta que la pantalla inicial (RF-24) se muestra completa y
-  responde a la primera acción del restaurador: **< 5 s**.
+  responde a la primera acción del restaurador: **< 5 s**. Solo una instancia de la aplicación
+  usa la carpeta de datos a la vez: si ya hay una abierta, la segunda avisa que la aplicación ya
+  está abierta y se cierra sin modificar nada.
 - **RNF-02** — **0** servidores, servicios o motores de base de datos aparte del propio
   ejecutable; **0** componentes que el área de sistemas tenga que aprovisionar.
 - **RNF-03** — Una vez hecha la ingesta, el **100 %** de las funciones, salvo la ingesta, opera
   sin red.
 - **RNF-04** — El **100 %** de los datos está en **1** carpeta local junto al ejecutable;
-  copiarla respalda todo y copiarla de vuelta lo restaura.
+  copiarla respalda todo y copiarla de vuelta lo restaura. Si al abrir la carpeta de datos no se
+  puede crear o escribir, la aplicación lo informa, indica que hay que copiarla a una carpeta con
+  permiso de escritura y no habilita ninguna función; nunca guarda en otro lugar. Si un guardado
+  falla durante el uso (p. ej. disco lleno), se informa, ese dato no se guarda y lo ya guardado
+  se conserva.
 - **RNF-05** — Trabajo incremental y durable: un cierre abrupto pierde **0 datos guardados** por
   el restaurador (afirmaciones, términos en español, marcas de
-  acervo y obras del conjunto de control); solo puede perderse la edición en curso.
+  acervo y obras del conjunto de control); solo puede perderse la edición en curso. Un dato
+  queda guardado en cuanto el restaurador lo confirma, sin un paso de "guardar todo": la
+  afirmación, al elegir su clasificación con su fuente; el término en español, al confirmarlo al
+  terminar de escribirlo; la marca de acervo, al marcarla o desmarcarla; la obra de control, al
+  guardar su formulario; el último proceso abierto, al abrir su ficha. La edición en curso es lo
+  que todavía no se confirmó: el término que se está escribiendo o el formulario de una obra sin
+  guardar.
 - **RNF-06** — Sin telemetría ni envío de datos a terceros: **0** conexiones salientes fuera de la
   ingesta; durante la ingesta, el **100 %** de los pedidos van a los tres recursos de D-01 bajo
   `https://www.rit.edu/ipi/graphicsatlas/api/images/` (`filters`, `sections/with-relations` y
@@ -243,10 +301,24 @@ sus dictámenes, y por qué no cuando no lo hace.
   ingesta la cantidad de recursos descargados es igual a ese total.
 - **AC-52 (RF-34):** Dado un recurso `filters` de prueba con una faceta que no está en la tabla
   de RF-13, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que nombra esa
-  faceta y no queda ninguna instantánea completa.
+  faceta y no queda ninguna instantánea ni recursos descargados de ese intento.
 - **AC-53 (RF-34):** Dado un recurso `process-search` de prueba que nombra un espécimen que no
   está en el catálogo, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que
-  nombra ese espécimen y no queda ninguna instantánea completa.
+  nombra ese espécimen y no queda ninguna instantánea ni recursos descargados de ese intento.
+- **AC-54 (RF-06):** Dado una ingesta en curso, cuando un pedido recibe un error del servidor o
+  no responde, entonces la ingesta se detiene sin volver a pedir ese recurso, se muestra un
+  aviso de que se puede volver a iniciar, y al reiniciarla reanuda como en AC-06.
+- **AC-55 (RF-06, RF-34):** Dado una ingesta en curso, cuando un recurso no existe, llega con
+  estructura o tipos que no se reconocen o supera el límite de tamaño, o los recursos traen un id
+  repetido o un espécimen en más de un proceso, entonces en cada caso la ingesta se interrumpe con
+  un mensaje que nombra el dato y no queda ninguna instantánea ni recursos descargados de ese
+  intento.
+- **AC-56 (RF-04):** Dado recursos de prueba con nombres que tienen mayúsculas irregulares,
+  espacios de más y errores de tipeo, cuando se ingestan, entonces cada nombre queda registrado
+  idéntico, carácter por carácter, al del recurso.
+- **AC-57 (RF-04; Fuera de Alcance: Reingesta):** Dado una instantánea completa, cuando el
+  restaurador busca iniciar una ingesta, entonces la acción no está disponible y no se hace
+  ningún pedido al Atlas.
 
 ### Vocabulario
 
@@ -259,7 +331,8 @@ sus dictámenes, y por qué no cuando no lo hace.
   segundo solo en inglés, tal como figura en el Atlas.
 - **AC-16 (RF-12):** Dado un valor del vocabulario con término en español cargado, cuando el
   restaurador lo modifica, cierra y reabre la aplicación, entonces se muestra el término nuevo y
-  no el anterior.
+  no el anterior; y si después lo deja vacío, cierra y reabre, el valor se muestra solo con su
+  término del Atlas.
 - **AC-51 (RF-33):** Dado una instantánea con `Unknown` en una faceta y especímenes que lo
   tienen, cuando se abre la ficha de su proceso y el formulario de una obra, entonces `Unknown`
   no aparece en esa faceta en ninguno de los dos, y está registrado en la instantánea con sus
@@ -291,7 +364,8 @@ sus dictámenes, y por qué no cuando no lo hace.
   y reabrir, la clasificación se conserva.
 - **AC-23 (RF-17):** Dado un par clasificado como típico con fuente, cuando el restaurador lo
   pasa a posible y después a sin datos, entonces tras cada cambio la ficha y la cobertura
-  (RF-20) muestran el estado nuevo, y al final el par no cuenta como afirmación.
+  (RF-20) muestran el estado nuevo, al pasarlo a posible la fuente anterior aparece precargada y
+  se conserva si no se cambia, y al final el par no cuenta como afirmación.
 - **AC-24 (RF-18):** Dado la ficha de un proceso, cuando el restaurador clasifica solo parte de
   los pares y cierra la aplicación, entonces al reabrir los pares clasificados conservan su
   estado y los demás figuran como sin datos.
@@ -323,8 +397,9 @@ sus dictámenes, y por qué no cuando no lo hace.
   con valores en algunas facetas (y más de uno en alguna) y el proceso que dictaminó, y cierra y
   reabre la aplicación, entonces la obra conserva sus valores y su proceso.
 - **AC-34 (RF-26):** Dado el formulario de una obra de control, cuando el restaurador intenta
-  guardarla sin proceso dictaminado, sin ningún valor observado o con un valor fuera del
-  vocabulario, entonces, en cada uno de los tres casos, el sistema no la guarda.
+  guardarla sin identificador, con un identificador que ya tiene otra obra, sin proceso
+  dictaminado, sin ningún valor observado o con un valor fuera del vocabulario, entonces, en
+  cada uno de los cinco casos, el sistema no la guarda.
 - **AC-35 (RF-27):** Dado una obra de control guardada, cuando el restaurador cambia su
   proceso dictaminado y uno de sus valores, y cierra y reabre la aplicación, entonces la obra
   conserva los cambios.
@@ -337,13 +412,16 @@ sus dictámenes, y por qué no cuando no lo hace.
   en el primer lugar y una obra sin ningún candidato, cuando se ejecuta el conjunto de control,
   entonces cada obra obtiene exactamente el resultado y el orden esperados.
 - **AC-38 (RF-30):** Dado el conjunto de control de prueba de AC-37, cuando se ejecuta, entonces la
-  explicación de cada obra cita, para cada proceso descartado, la afirmación excluyente que lo
-  descartó junto con su fuente (RF-19), y para cada candidato no descartado, los valores
+  explicación de cada obra cita, para cada proceso descartado, cada afirmación excluyente que lo
+  descartó junto con su fuente (RF-19), incluido un proceso descartado por dos observaciones, y para cada candidato no descartado, los valores
   observados que coincidieron como típicos y como posibles; no hay **ningún proceso descartado
   sin afirmación citada**.
 - **AC-39 (RF-31):** Dado el conjunto de control de prueba de AC-37, cuando se ejecuta, entonces el
   resumen muestra, para cada resultado, la misma cantidad que surge de contar el reporte obra por
   obra, y su porcentaje sobre el total de obras.
+- **AC-58 (RF-29):** Dado una base con afirmaciones, términos, marcas de acervo y obras, cuando
+  se ejecuta el conjunto de control, entonces todos esos datos quedan iguales y al reabrir la
+  aplicación no queda guardado ningún resultado de la ejecución.
 
 ### Atribución
 
@@ -357,7 +435,11 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **AC-41 (RNF-01):** Dado el `.exe` copiado en una carpeta de la máquina del restaurador, sin
   permisos de administrador y con la base completa (ver AC-49), cuando hace doble clic, entonces
   la aplicación abre sin pedir instalación ni elevación, y en **< 5 s** la pantalla inicial
-  (RF-24) se muestra completa y responde a la primera acción del restaurador.
+  (RF-24) se muestra completa y responde a la primera acción del restaurador. "Completa"
+  significa que se ven todos sus datos: si es la pantalla principal, la atribución (RF-32); si es
+  la ficha de un proceso, sus nueve facetas con cada valor y su "N de M". "Responde" significa que la primera acción del
+  restaurador (p. ej. buscar un proceso o abrir otra ficha) cumple AC-49. Se mide en la misma
+  máquina que AC-49, desde el doble clic.
 - **AC-42 (RNF-02):** Dado una máquina con Windows 11 sin el runtime de .NET ni ningún motor de
   base de datos instalados, cuando el restaurador abre el ejecutable, entonces todas las
   funciones están disponibles y no corre ningún servicio ni proceso aparte del propio
@@ -382,7 +464,11 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **AC-49 (RNF-08):** Dado una base completa (todos los pares proceso-valor de todos los procesos
   de la instantánea clasificados y un conjunto de control de al menos 20 obras cargado), cuando
   el restaurador busca un proceso, abre su ficha o guarda una afirmación, en la máquina del
-  restaurador, entonces cada operación responde en **< 500 ms p95**.
+  restaurador, entonces cada operación responde en **< 500 ms p95**. Se mide desde la acción del
+  restaurador hasta que el resultado se ve en pantalla, con al menos 100 repeticiones de cada
+  operación sobre procesos distintos, en la máquina del restaurador; si no está disponible
+  durante el desarrollo, en una máquina de características iguales o menores, que el plan
+  documenta.
 - **AC-50 (RNF-09):** Dado una ingesta en curso, cuando se registran los pedidos que hace al
   Atlas, entonces nunca hay dos pedidos simultáneos ni dos pedidos separados por **menos de
   1 s**.
@@ -397,12 +483,12 @@ desde la primera tanda.
 
 1. **Base cargable**: ingesta con ritmo limitado, términos en español, curaduría, reapertura en
    la última ficha y atribución (RF-01 a RF-05, RF-12 a RF-19, RF-24, RF-32 a RF-34, RNF-09;
-   AC-01 a AC-05, AC-15 a AC-18, AC-20 a AC-26, AC-31, AC-32, AC-40, AC-50 a AC-53).
+   AC-01 a AC-05, AC-15 a AC-18, AC-20 a AC-26, AC-31, AC-32, AC-40, AC-50 a AC-53, AC-55 a AC-57).
 2. **Medición**: conjunto de control, regla de decisión, explicaciones y resumen (RF-25 a RF-31;
-   AC-33 a AC-39). Es la pregunta que el MVP existe para responder: si el plazo aprieta, esta
+   AC-33 a AC-39, AC-58). Es la pregunta que el MVP existe para responder: si el plazo aprieta, esta
    tanda va antes que la tercera.
 3. **Apoyo a la carga**: cobertura, acervo, búsqueda, ingesta reanudable con progreso y
-   rendimiento (RF-06, RF-07, RF-20 a RF-23, RNF-08; AC-06, AC-07, AC-27 a AC-30, AC-49).
+   rendimiento (RF-06, RF-07, RF-20 a RF-23, RNF-08; AC-06, AC-07, AC-27 a AC-30, AC-49, AC-54).
 
 ---
 
@@ -448,6 +534,9 @@ desde la primera tanda.
   guarda.
 - **Umbral guardado en la app y veredicto automático** ("alcanzado" / "no alcanzado"). El
   restaurador compara el resumen de RF-31 con el umbral acordado (D-04).
+- **Accesibilidad más allá de lo que da Windows por defecto** (lectores de pantalla, alto
+  contraste, uso completo con teclado): el único usuario es un restaurador conocido; si lo
+  necesita, se especifica en una versión siguiente.
 
 ---
 
