@@ -80,10 +80,11 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **RF-05** — El sistema debe vincular cada dato importado con la instantánea de la que salió.
 - **RF-06** — El sistema debe reanudar una ingesta interrumpida sin volver a descargar los
   recursos ya obtenidos. Cuenta como **corte** reanudable: el cierre de la aplicación, la falta
-  de respuesta, el tiempo de espera agotado, un error del servidor o un pedido de bajar el
-  ritmo. Ante un corte, la ingesta se detiene sin reintentar por su cuenta, conserva lo
-  descargado y avisa que se puede volver a iniciar. Un recurso inexistente o con un formato que
-  no se reconoce no es un corte: se trata como RF-34.
+  de respuesta, el tiempo de espera agotado, un error del servidor, un pedido de bajar el
+  ritmo, una redirección (que no se sigue) o un rechazo del pedido (p. ej. acceso denegado).
+  Ante un corte, la ingesta se detiene sin reintentar por su cuenta, conserva lo descargado y
+  avisa que se puede volver a iniciar. Un recurso que el Atlas informa como inexistente o con un
+  formato que no se reconoce no es un corte: se trata como RF-34.
 - **RF-07** — El sistema debe mostrar, después de cada pedido de la ingesta, la cantidad de
   recursos descargados y, una vez conocidas las facetas, el total a descargar. El total cuenta
   todos los recursos de la ingesta: el de facetas, el de catálogo y una búsqueda por cada valor
@@ -92,8 +93,9 @@ sus dictámenes, y por qué no cuando no lo hace.
   reabrir la aplicación con una ingesta sin completar, la pantalla principal lo indica con ese
   mismo progreso y ofrece retomarla.
 - **RF-34** — El sistema debe interrumpir la ingesta, con un mensaje que nombre el dato, si
-  `filters` trae una faceta que no está en la tabla de RF-13 o si una búsqueda de RF-03 nombra
-  un espécimen que no está en el catálogo de RF-02; en los dos casos no queda ninguna
+  `filters` trae una faceta que no está en la tabla de RF-13, si no trae alguna de las facetas
+  de esa tabla, o si una búsqueda de RF-03 nombra un espécimen que no está en el catálogo de
+  RF-02; en los tres casos no queda ninguna
   instantánea completa. Se interrumpe igual, nombrando el dato, ante un recurso inexistente; uno
   con estructura o tipos que no se reconocen o más grande que un límite de tamaño; un id repetido
   de faceta, valor, proceso o espécimen; o un espécimen que figura en más de un proceso. Un
@@ -300,14 +302,16 @@ sus dictámenes, y por qué no cuando no lo hace.
   descargarse `filters`, entonces el progreso muestra un total a descargar, y al terminar la
   ingesta la cantidad de recursos descargados es igual a ese total.
 - **AC-52 (RF-34):** Dado un recurso `filters` de prueba con una faceta que no está en la tabla
-  de RF-13, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que nombra esa
-  faceta y no queda ninguna instantánea ni recursos descargados de ese intento.
+  de RF-13, y otro al que le falta una faceta de esa tabla, cuando se ingesta cada uno, entonces
+  la ingesta se interrumpe con un mensaje que nombra esa faceta y no queda ninguna instantánea
+  ni recursos descargados de ese intento.
 - **AC-53 (RF-34):** Dado un recurso `process-search` de prueba que nombra un espécimen que no
   está en el catálogo, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que
   nombra ese espécimen y no queda ninguna instantánea ni recursos descargados de ese intento.
-- **AC-54 (RF-06):** Dado una ingesta en curso, cuando un pedido recibe un error del servidor o
-  no responde, entonces la ingesta se detiene sin volver a pedir ese recurso, se muestra un
-  aviso de que se puede volver a iniciar, y al reiniciarla reanuda como en AC-06.
+- **AC-54 (RF-06):** Dado una ingesta en curso, cuando un pedido recibe un error del servidor,
+  una redirección o un rechazo, o no responde, entonces la ingesta se detiene sin seguir la
+  redirección ni volver a pedir ese recurso, se muestra un aviso de que se puede volver a
+  iniciar, y al reiniciarla reanuda como en AC-06.
 - **AC-55 (RF-06, RF-34):** Dado una ingesta en curso, cuando un recurso no existe, llega con
   estructura o tipos que no se reconocen o supera el límite de tamaño, o los recursos traen un id
   repetido o un espécimen en más de un proceso, entonces en cada caso la ingesta se interrumpe con

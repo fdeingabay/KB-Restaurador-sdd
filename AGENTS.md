@@ -13,7 +13,7 @@ Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce
 - Layout: una sola carpeta de solución, con subcarpetas por alcance (VSA + Clean Architecture):
   ```
   KbRestaurador/
-    KbRestaurador.sln
+    KbRestaurador.slnx
     KbRestaurador.csproj        app WPF (net10.0-windows)
     UI/                         vistas y viewmodels, una subcarpeta por feature
     Features/                   un slice por sección del PRD; cada RF vive en su slice
@@ -45,11 +45,12 @@ Desarrollar en Windows nativo (PowerShell), no en WSL: WPF solo corre en Windows
 Prerrequisitos: .NET 10 SDK (Visual Studio o Rider opcionales).
 
 ```powershell
-dotnet restore                                      # instalar dependencias
-dotnet run --project KbRestaurador                  # levantar en desarrollo
-dotnet test                                         # tests (sin red)
+# Desde la raíz del repositorio
+dotnet restore KbRestaurador/KbRestaurador.slnx            # instalar dependencias
+dotnet run --project KbRestaurador/KbRestaurador.csproj     # levantar en desarrollo
+dotnet test KbRestaurador/KbRestaurador.slnx               # tests (sin red)
 dotnet publish KbRestaurador/KbRestaurador.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/
-                                                    # .exe portable en publish/ (con las DLL nativas al lado)
+                                                            # .exe portable en publish/ (con las DLL nativas al lado)
 ```
 
 ## Cómo desarrollar

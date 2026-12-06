@@ -74,7 +74,8 @@ registrado con los recursos: 0 faltantes, 0 sobrantes y cada dato remite a la in
    (faceta, valor, proceso, espécimen y entrada de la matriz), **Then** cada uno remite a una
    instantánea registrada.
 6. **(AC-52)** **Given** un recurso de facetas con una faceta que no está en la tabla de vistas
-   (FR-014), **When** se ingesta, **Then** la ingesta se interrumpe con un mensaje que nombra esa
+   (FR-014), y otro al que le falta una faceta de esa tabla, **When** se ingesta cada uno,
+   **Then** la ingesta se interrumpe con un mensaje que nombra esa
    faceta y no queda ninguna instantánea ni recursos descargados de ese intento.
 7. **(AC-53)** **Given** un recurso de búsqueda que nombra un espécimen que no está en el
    catálogo, **When** se ingesta, **Then** la ingesta se interrumpe con un mensaje que nombra ese
@@ -261,9 +262,10 @@ verifica que arranca en N, que no repide ninguno y que el total final coincide.
 2. **(AC-07)** **Given** una ingesta sin instantánea previa, **When** termina de descargarse el
    recurso de facetas, **Then** el progreso muestra un total, y al terminar los descargados
    igualan ese total.
-3. **(AC-54)** **Given** una ingesta en curso, **When** un pedido recibe un error del servidor o
-   no responde, **Then** la ingesta se detiene sin volver a pedir ese recurso, se muestra un aviso
-   de que se puede volver a iniciar, y al reiniciarla reanuda como en AC-06.
+3. **(AC-54)** **Given** una ingesta en curso, **When** un pedido recibe un error del servidor,
+   una redirección o un rechazo, o no responde, **Then** la ingesta se detiene sin seguir la
+   redirección ni volver a pedir ese recurso, se muestra un aviso de que se puede volver a
+   iniciar, y al reiniciarla reanuda como en AC-06.
 
 ---
 
@@ -297,10 +299,11 @@ verifica que arranca en N, que no repide ninguno y que el total final coincide.
 
 - **Primera apertura, sin instantánea**: solo se puede iniciar la ingesta; el resto se habilita
   cuando se completa (FR-025).
-- **Faceta desconocida** en el recurso de facetas, o **espécimen desconocido** en una búsqueda: la
-  ingesta se interrumpe nombrando el dato, se descarta lo descargado y no queda instantánea
-  (FR-007). Reintentar empieza de cero: puede resolver un espécimen que apareció en el Atlas
-  durante la descarga, pero no una faceta nueva, que requiere una versión nueva de la herramienta.
+- **Faceta desconocida o faltante** en el recurso de facetas, o **espécimen desconocido** en una
+  búsqueda: la ingesta se interrumpe nombrando el dato, se descarta lo descargado y no queda
+  instantánea (FR-007). Reintentar empieza de cero: puede resolver un espécimen que apareció en el
+  Atlas durante la descarga, pero no una faceta nueva o faltante, que requiere una versión nueva
+  de la herramienta.
 - **Valor `Unknown`**: se registra en la instantánea, pero no entra al vocabulario, no se clasifica
   ni se observa; un espécimen que solo tiene `Unknown` en una faceta no suma a ningún valor de esa
   faceta (FR-011).
@@ -321,7 +324,8 @@ verifica que arranca en N, que no repide ninguno y que el total final coincide.
 - **Corte durante la ingesta**: la siguiente ingesta retoma sin repetir lo descargado (FR-006).
 - **El restaurador quiere detener la ingesta**: no hay un control propio; cerrar la aplicación
   la detiene como un corte y se retoma después sin repetir lo descargado (FR-006, FR-008).
-- **El Atlas no responde o responde con error del servidor**: la ingesta se detiene y se puede
+- **El Atlas no responde o responde con error del servidor, una redirección o un rechazo**: la
+  ingesta se detiene y se puede
   reanudar más tarde; no reintenta sola (FR-007a).
 - **Recurso inexistente, con formato no reconocido o demasiado grande; id repetido; espécimen en
   dos procesos**: se interrumpe como en FR-007, nombrando el dato, y se descarta lo descargado
@@ -370,15 +374,17 @@ verifica que arranca en N, que no repide ninguno y que el total final coincide.
 - **FR-006** (RF-06): El sistema MUST reanudar una ingesta interrumpida sin volver a descargar
   los recursos ya obtenidos.
 - **FR-007** (RF-34): El sistema MUST interrumpir la ingesta, con un mensaje que nombre el dato,
-  si aparece una faceta fuera de la tabla de FR-014 o una búsqueda nombra un espécimen fuera del
-  catálogo; en ambos casos no queda ninguna instantánea completa. La interrupción descarta la
+  si aparece una faceta fuera de la tabla de FR-014, si falta alguna faceta de esa tabla o si una
+  búsqueda nombra un espécimen fuera del catálogo; en los tres casos no queda ninguna instantánea
+  completa. La interrupción descarta la
   instantánea en curso y sus recursos crudos, y el siguiente intento empieza de cero (no se
   reanuda según FR-006, que vale solo para cortes de red o cierre).
 - **FR-007a** (RF-06, RF-34): El sistema MUST distinguir dos tipos de falla durante la ingesta:
-  - **Corte**: sin respuesta, tiempo de espera agotado, error del servidor o pedido de bajar el
-    ritmo. La ingesta se detiene sin reintentar por su cuenta, conserva lo descargado y muestra un
+  - **Corte**: sin respuesta, tiempo de espera agotado, error del servidor, pedido de bajar el
+    ritmo, una redirección (que no se sigue) o un rechazo del pedido (p. ej. acceso denegado). La
+    ingesta se detiene sin reintentar por su cuenta, conserva lo descargado y muestra un
     mensaje que indica que se puede volver a iniciar; el siguiente intento reanuda (FR-006).
-  - **Contenido que no cierra**: un recurso inexistente; uno con estructura o tipos que no se
+  - **Contenido que no cierra**: un recurso que el Atlas informa como inexistente; uno con estructura o tipos que no se
     reconocen o más grande que el límite de tamaño que fija el plan; un id repetido de faceta,
     valor, proceso o espécimen; o un espécimen que figura en más de un proceso. Se trata como
     FR-007: mensaje que nombra el dato y se descarta lo descargado. Un proceso sin especímenes o
