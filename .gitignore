@@ -1,6 +1,6 @@
 # Seguimiento personal (no es parte del proyecto)
 CLAUDE.local.md
-PLAN.md
+/PLAN.md
 .claude/settings.local.json
 
 # Compilación y publicación .NET
