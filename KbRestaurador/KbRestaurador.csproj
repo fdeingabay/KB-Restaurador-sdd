@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>KbRestaurador</RootNamespace>
+    <AssemblyName>KbRestaurador</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Publicación portable (research R-10): DLL nativas junto al .exe, sin trimming (WPF no lo soporta). -->
+  <PropertyGroup>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Los tests tienen su propio proyecto: nada de Tests/ entra en el .exe. -->
+  <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <Page Remove="Tests/**" />
+    <None Remove="Tests/**" />
+    <Resource Remove="Tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="[10.0.15]" />
+  </ItemGroup>
+
+</Project>
