@@ -2,6 +2,8 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Markup;
+using KbRestaurador.Externos.Atlas;
+using KbRestaurador.Features.Ingesta;
 using KbRestaurador.Infrastructure;
 using KbRestaurador.UI.Principal;
 using Microsoft.Data.Sqlite;
@@ -20,8 +22,11 @@ public partial class App : Application
         "No se puede guardar en la carpeta de la aplicación. Copiala a una carpeta donde tengas " +
         "permiso de escritura (por ejemplo, Documentos) y abrila desde ahí.";
 
+    private readonly CancellationTokenSource _cierre = new();
+
     private CarpetaDatos? _carpeta;
     private BaseDeDatos? _base;
+    private ClienteAtlas? _clienteAtlas;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -50,15 +55,30 @@ public partial class App : Application
             return;
         }
 
-        MainWindow = new MainWindow { DataContext = new VentanaPrincipalViewModel() };
+        _clienteAtlas = new ClienteAtlas(TimeProvider.System);
+        var almacen = new AlmacenRecursos(_carpeta.RutaRecursos);
+        var estadoIngesta = new EstadoIngesta(_base);
+        var ingerir = new Ingerir(_base, almacen, _clienteAtlas, TimeProvider.System);
+
+        var principal = new PantallaPrincipalViewModel(estadoIngesta, ingerir, _cierre.Token);
+        MainWindow = new MainWindow { DataContext = new VentanaPrincipalViewModel { Contenido = principal } };
+        // Cerrar la ventana durante una ingesta la corta: termina como Cortada y conserva lo guardado.
+        MainWindow.Closing += (_, _) => _cierre.Cancel();
         MainWindow.Show();
     }
 
-    /// <summary>Cierre ordenado: checkpoint del WAL y después se suelta el bloqueo (research R-07).</summary>
+    /// <summary>
+    /// Cierre ordenado: se corta la ingesta, checkpoint del WAL y después se suelta el bloqueo
+    /// (research R-07). <see cref="BaseDeDatos"/> serializa los accesos: un guardado en curso
+    /// termina antes de cerrar.
+    /// </summary>
     protected override void OnExit(ExitEventArgs e)
     {
+        _cierre.Cancel();
+        _clienteAtlas?.Dispose();
         _base?.Dispose();
         _carpeta?.Dispose();
+        _cierre.Dispose();
         base.OnExit(e);
     }
 
