@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>KbRestaurador.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- VSTest en lugar de Microsoft.Testing.Platform: mantiene el filtro por trait AC de AGENTS.md (dotnet test con filter AC=AC-03). -->
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="[4.0.4]" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="[4.0.2]" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[18.12.0]" />
+    <PackageReference Include="NetArchTest.Rules" Version="[1.3.2]" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="[10.11.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KbRestaurador.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
