@@ -6,7 +6,7 @@
 
 - **Sobre el conocimiento** (qué es típico, posible o excluyente, qué dictaminó en cada obra), la
   palabra del restaurador prevalece sobre el Atlas, el sistema y cualquier inferencia.
-- **Sobre el alcance** (qué hace la herramienta), manda el PRD vigente (`PRD.md`). Si el
+- **Sobre el alcance** (qué hace la herramienta), manda el PRD vigente (`docs/PRD.md`). Si el
   restaurador pide algo que el PRD no contempla, primero se modifica el PRD y recién después se
   implementa. Nunca se implementa directo.
 
@@ -137,7 +137,7 @@ usuario.
 
 ## Relación con otros documentos
 
-- **`PRD.md`** define *qué* hace el producto: requerimientos, criterios de aceptación y alcance.
+- **`docs/PRD.md`** define *qué* hace el producto: requerimientos, criterios de aceptación y alcance.
 - **Esta constitución** define los *principios* que guían toda decisión de diseño e
   implementación.
 - **`AGENTS.md`** define el *cómo* operativo: stack, layout, comandos, procedimiento de TDD y
@@ -162,4 +162,4 @@ documento que corresponda.
 - Versionado semántico: **MAJOR** para quitar o redefinir un principio; **MINOR** para agregar un
   principio o ampliar materialmente su guía; **PATCH** para aclaraciones de redacción.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.0.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-07
