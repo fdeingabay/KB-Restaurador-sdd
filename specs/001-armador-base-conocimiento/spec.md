@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Generá el spec a partir del PRD en docs/PRD2.md" (el PRD vigente es
 `docs/PRD.md`, PRD-002).
@@ -381,7 +381,8 @@ verifica que arranca en N, que no repide ninguno y que el total final coincide.
   reanuda según FR-006, que vale solo para cortes de red o cierre).
 - **FR-007a** (RF-06, RF-34): El sistema MUST distinguir dos tipos de falla durante la ingesta:
   - **Corte**: sin respuesta, tiempo de espera agotado, error del servidor, pedido de bajar el
-    ritmo, una redirección (que no se sigue) o un rechazo del pedido (p. ej. acceso denegado). La
+    ritmo, una redirección (que no se sigue), un rechazo del pedido (p. ej. acceso denegado) o una
+    falla al guardar un recurso en la carpeta de datos (p. ej. disco lleno; FR-037). La
     ingesta se detiene sin reintentar por su cuenta, conserva lo descargado y muestra un
     mensaje que indica que se puede volver a iniciar; el siguiente intento reanuda (FR-006).
   - **Contenido que no cierra**: un recurso que el Atlas informa como inexistente; uno con estructura o tipos que no se

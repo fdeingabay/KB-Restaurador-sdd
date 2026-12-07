@@ -205,7 +205,8 @@ hermano `KB-Restaurador-V2` (`tests/KbRestaurador.Core.Tests/Fixtures/Reales/`, 
 
 - **Decisión**: en `Dominio` viven, como funciones puras sin E/S: la tabla de vistas y facetas
   (FR-014), la regla de decisión (FR-030) con su explicación (FR-031), el resumen con redondeo
-  (FR-032: `Math.Round(x, 1, MidpointRounding.AwayFromZero)`), la cobertura (FR-021), el borrador
+  (FR-032: `Math.Round(100m * cantidad / total, 1, MidpointRounding.AwayFromZero)`, con
+  `decimal`), la cobertura (FR-021), el borrador
   "N de M" (FR-015, FR-016), la validación de una obra (FR-027), la validación de una afirmación
   (FR-020) y el filtrado y orden de la lista (FR-024).
 - **Comparaciones de texto**:
