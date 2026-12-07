@@ -117,7 +117,7 @@ registrado con los recursos: 0 faltantes, 0 sobrantes y cada dato remite a la in
 
 ### Implementation for User Story 1
 
-- [ ] T031 [P] [US1] Implementar `KbRestaurador/Externos/Atlas/ModelosAtlas.cs`: records crudos `FacetaAtlas(int Id, string Nombre, IReadOnlyList<ValorAtlas>)`, `ValorAtlas(int Id, string Nombre)`, `SeccionAtlas`, `TipoAtlas`, `ProcesoAtlas`, `EspecimenAtlas` según contracts/atlas.md
+- [X] T031 [P] [US1] Implementar `KbRestaurador/Externos/Atlas/ModelosAtlas.cs`: records crudos `FacetaAtlas(int Id, string Nombre, IReadOnlyList<ValorAtlas>)`, `ValorAtlas(int Id, string Nombre)`, `SeccionAtlas`, `TipoAtlas`, `ProcesoAtlas`, `EspecimenAtlas` según contracts/atlas.md
 - [ ] T032 [US1] Implementar `KbRestaurador/Externos/Atlas/LectorAtlas.cs` con `JsonDocument`: lectura estricta de lo que se usa, indiferente al resto, con `FormaNoReconocida(url, rutaJson, esperado)` (research R-01)
 - [ ] T033 [P] [US1] Implementar `KbRestaurador/Externos/Atlas/ClienteAtlas.cs` y `KbRestaurador/Externos/Atlas/RespuestaAtlas.cs`: único `HttpClient` con `SocketsHttpHandler { AllowAutoRedirect = false }` (constructor que acepta un `HttpMessageHandler` para tests), base fija, timeout 30 s, solo `Filters`, `SectionsWithRelations` y `ProcessSearch(int idValor)`; lee el cuerpo como flujo y corta al pasar 32 MiB; clasifica en `Bytes`, `Corte(motivo)`, `Inexistente(url)`, `DemasiadoGrande(url)` (research R-02, R-03, R-14)
 - [ ] T034 [P] [US1] Implementar `KbRestaurador/Features/Ingesta/TiposIngesta.cs`: `EstadoDeIngesta` (`SinInstantanea`, `EnCurso(int Descargados, int? Total)`, `Completa(DateTimeOffset Fecha)`), `ProgresoIngesta(int Descargados, int? Total)`, `FinDeIngesta` (`Completa`, `Cortada(string Mensaje)`, `Interrumpida(string Mensaje)`)
