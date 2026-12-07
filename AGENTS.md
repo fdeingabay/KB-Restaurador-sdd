@@ -59,9 +59,18 @@ dotnet publish KbRestaurador/KbRestaurador.csproj -c Release -r win-x64 --self-c
   falta, se agrega solo la firma de la API, con cuerpos que lanzan `NotImplementedException`.
 - Si un test parece estar mal, se avisa antes de cambiarlo; no se ajusta para que pase.
 - Un commit por tarea: al terminar cada tarea de la lista de tareas (tests en verde y tarea
-  marcada como hecha), se commitean solo los archivos de esa tarea, en formato Conventional
-  Commits y con el ID de la tarea en el cuerpo. Sin push. Después del commit se muestra qué
-  cambió y cómo se verificó, y se espera la revisión antes de empezar la tarea siguiente.
+  marcada como hecha; en las tareas de escribir tests y de verlos fallar, los tests nuevos
+  todavía no compilan o fallan por la razón esperada), se commitean solo los archivos de esa
+  tarea, en formato Conventional Commits y con el ID de la tarea en el cuerpo. Sin push.
+  Después del commit se muestra qué cambió y cómo se verificó, y se espera la revisión antes
+  de empezar la tarea siguiente.
+- Cada test que verifica un criterio de aceptación lo declara con `[Trait("AC", "AC-03")]`
+  (uno por criterio), para poder correrlo con `dotnet test --filter "AC=AC-03"`.
+- Validación por historia: al cerrar cada historia de usuario (su checkpoint en la lista de
+  tareas), se arma una tabla con cada criterio de aceptación de la historia, los tests que lo
+  declaran y su resultado. Un criterio sin test o con un test que falla bloquea el cierre. Los
+  criterios que solo se ven en la interfaz se marcan para revisión manual. Se espera la
+  aprobación antes de empezar la historia siguiente.
 
 ## Qué NO hacer
 - No marcar nada como **excluyente** a partir de los datos del Atlas, aunque ningún espécimen tenga ese valor. Lo excluyente lo carga solo el restaurador; un valor no observado es **sin datos** (RF-16, RF-18, R-03, R-06).
