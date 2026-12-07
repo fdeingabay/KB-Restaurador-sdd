@@ -53,7 +53,7 @@ Entrega del PRD (tanda 1 → 2 → 3).
 - [X] T002 [P] Crear `KbRestaurador/Directory.Build.props` con `Nullable=enable`, `TreatWarningsAsErrors=true`, `LangVersion=latest` e `ImplicitUsings=enable`
 - [X] T003 Crear `KbRestaurador/Tests/KbRestaurador.Tests.csproj` (`net10.0-windows`, `UseWPF=true`, `ProjectReference` a `../KbRestaurador.csproj`) con paquetes de versión exacta fijada: `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `NetArchTest.Rules`, `Microsoft.Extensions.TimeProvider.Testing`; incluir `Fixtures/**` con `CopyToOutputDirectory=PreserveNewest`; agregarlo a `KbRestaurador/KbRestaurador.slnx`
 - [X] T004 [P] Copiar los 37 recursos reales y `manifiesto.tsv` (columnas `url`, `archivo`, `sha256`, `tamano`, `descargado_en`) desde `../KB-Restaurador-V2/tests/KbRestaurador.Core.Tests/Fixtures/Reales/` a `KbRestaurador/Tests/Fixtures/Atlas/Reales/`, sin modificarlos (no hacer ningún pedido al Atlas: D-07)
-- [ ] T005 Verificar en PowerShell que `dotnet restore KbRestaurador/KbRestaurador.slnx`, `dotnet build` y `dotnet test KbRestaurador/KbRestaurador.slnx` terminan sin errores ni warnings (0 tests) y que el `.exe` de Debug no incluye ensamblados de xUnit
+- [X] T005 Verificar en PowerShell que `dotnet restore KbRestaurador/KbRestaurador.slnx`, `dotnet build` y `dotnet test KbRestaurador/KbRestaurador.slnx` terminan sin errores ni warnings (0 tests) y que el `.exe` de Debug no incluye ensamblados de xUnit
 
 ---
 
