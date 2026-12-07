@@ -1,0 +1,25 @@
+[
+ {
+  "id": 1,
+  "name": "Photographic",
+  "image_types": [
+   {
+    "id": 11,
+    "name": "Prints",
+    "images": [
+     {
+      "id": 112,
+      "name": "Salted Paper",
+      "image_url": null,
+      "subtypes": [
+       {
+        "id": 1121,
+        "name": "Salted Paper Print"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

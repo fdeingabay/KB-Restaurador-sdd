@@ -1,0 +1,86 @@
+[
+ {
+  "id": 1,
+  "name": "Photographic",
+  "position": "0",
+  "image_types": [
+   {
+    "id": 11,
+    "name": "Prints",
+    "position": "0",
+    "images": [
+     {
+      "id": 111,
+      "name": "Albumen",
+      "image_url": null,
+      "start_year": "1850",
+      "subtypes": [
+       {
+        "id": 1111,
+        "name": "Albumen Print",
+        "position": "0"
+       },
+       {
+        "id": 1112,
+        "name": "Albumen, Toned",
+        "position": "1"
+       }
+      ]
+     },
+     {
+      "id": 112,
+      "name": "Salted Paper",
+      "image_url": null,
+      "start_year": "1850",
+      "subtypes": [
+       {
+        "id": 1121,
+        "name": "Salted Paper Print",
+        "position": "0"
+       }
+      ]
+     },
+     {
+      "id": 113,
+      "name": "Proceso nuevo de prueba",
+      "image_url": null,
+      "start_year": "1850",
+      "subtypes": [
+       {
+        "id": 1131,
+        "name": "Espécimen nuevo A",
+        "position": "0"
+       },
+       {
+        "id": 1132,
+        "name": "Espécimen nuevo B",
+        "position": "1"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Photomechanical",
+  "position": "1",
+  "image_types": [
+   {
+    "id": 21,
+    "name": "Planographic",
+    "position": "0",
+    "images": [
+     {
+      "id": 211,
+      "name": "Collotype",
+      "image_url": null,
+      "start_year": "1850",
+      "subtypes": []
+     }
+    ]
+   }
+  ]
+ }
+]

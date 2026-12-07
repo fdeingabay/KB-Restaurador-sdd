@@ -1,0 +1,177 @@
+[
+ {
+  "id": 1,
+  "name": "Object",
+  "note": null,
+  "types": [
+   {
+    "id": 31,
+    "name": "Primary Support",
+    "position": "0",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 101,
+      "name": "Paper",
+      "position": "0"
+     },
+     {
+      "id": 102,
+      "name": "Glass",
+      "position": "1"
+     },
+     {
+      "id": 199,
+      "name": "Unknown",
+      "position": "2"
+     }
+    ]
+   },
+   {
+    "id": 35,
+    "name": "Image Color/Tone",
+    "position": "1",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 201,
+      "name": "Black",
+      "position": "0"
+     },
+     {
+      "id": 202,
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 39,
+    "name": "Image Deterioration",
+    "position": "2",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 301,
+      "name": "Fading",
+      "position": "0"
+     },
+     {
+      "id": 302,
+      "name": "Silvering",
+      "position": "1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Surface and Magnification",
+  "note": null,
+  "types": [
+   {
+    "id": 7,
+    "name": "Surface Sheen",
+    "position": "3",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 401,
+      "name": "Matte",
+      "position": "0"
+     },
+     {
+      "id": 402,
+      "name": "Glossy",
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 11,
+    "name": "Surface Defects",
+    "position": "4",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 501,
+      "name": "Scratches",
+      "position": "0"
+     },
+     {
+      "id": 502,
+      "name": "Abrasion",
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 15,
+    "name": "Image Structure",
+    "position": "5",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 601,
+      "name": "Continuous Tone",
+      "position": "0"
+     },
+     {
+      "id": 602,
+      "name": "Halftone Dots",
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 19,
+    "name": "Magnification Indicators",
+    "position": "6",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 701,
+      "name": "Paper Fibers Visible",
+      "position": "0"
+     },
+     {
+      "id": 702,
+      "name": "Grain",
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 23,
+    "name": "Layer Structure",
+    "position": "7",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 801,
+      "name": "One Layer",
+      "position": "0"
+     },
+     {
+      "id": 802,
+      "name": "Two Layers",
+      "position": "1"
+     }
+    ]
+   },
+   {
+    "id": 27,
+    "name": "Layer Structure – Textured",
+    "position": "8",
+    "select_type": "multi",
+    "items": [
+     {
+      "id": 901,
+      "name": "Texture",
+      "position": "0"
+     }
+    ]
+   }
+  ]
+ }
+]

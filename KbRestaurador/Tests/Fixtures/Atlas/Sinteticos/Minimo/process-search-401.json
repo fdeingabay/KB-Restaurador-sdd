@@ -1,0 +1,29 @@
+[
+ {
+  "id": 1,
+  "name": "Photographic",
+  "image_types": [
+   {
+    "id": 11,
+    "name": "Prints",
+    "images": [
+     {
+      "id": 111,
+      "name": "Albumen",
+      "image_url": null,
+      "subtypes": [
+       {
+        "id": 1111,
+        "name": "Albumen Print"
+       },
+       {
+        "id": 1112,
+        "name": "Albumen, Toned"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

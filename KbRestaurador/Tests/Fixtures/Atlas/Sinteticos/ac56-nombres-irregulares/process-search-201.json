@@ -1,0 +1,36 @@
+[
+ {
+  "id": 1,
+  "name": "photographic  ",
+  "image_types": [
+   {
+    "id": 11,
+    "name": "Prints",
+    "images": [
+     {
+      "id": 111,
+      "name": "Albumen",
+      "image_url": null,
+      "subtypes": [
+       {
+        "id": 1111,
+        "name": "albumen PRINT"
+       }
+      ]
+     },
+     {
+      "id": 112,
+      "name": "Salted  Papr",
+      "image_url": null,
+      "subtypes": [
+       {
+        "id": 1121,
+        "name": ""
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]
