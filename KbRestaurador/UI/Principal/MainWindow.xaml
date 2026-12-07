@@ -1,12 +1,16 @@
 <Window x:Class="KbRestaurador.UI.Principal.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KbRestaurador.UI.Principal"
         Title="KB Restaurador"
         Width="1200" Height="800" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <!-- Un DataTemplate por viewmodel de pantalla (Principal, Ficha, Conjunto, Obra, Reporte);
              se agregan con cada historia. -->
+        <DataTemplate DataType="{x:Type local:PantallaPrincipalViewModel}">
+            <local:PantallaPrincipalView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
