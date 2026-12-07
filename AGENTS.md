@@ -58,12 +58,13 @@ dotnet publish KbRestaurador/KbRestaurador.csproj -c Release -r win-x64 --self-c
   escribe el código que los hace pasar, **sin modificar los tests**. Si para que compilen hace
   falta, se agrega solo la firma de la API, con cuerpos que lanzan `NotImplementedException`.
 - Si un test parece estar mal, se avisa antes de cambiarlo; no se ajusta para que pase.
-- Un commit por tarea: al terminar cada tarea de la lista de tareas (tests en verde y tarea
-  marcada como hecha; en las tareas de escribir tests y de verlos fallar, los tests nuevos
-  todavía no compilan o fallan por la razón esperada), se commitean solo los archivos de esa
-  tarea, en formato Conventional Commits y con el ID de la tarea en el cuerpo. Sin push.
-  Después del commit se muestra qué cambió y cómo se verificó, y se espera la revisión antes
-  de empezar la tarea siguiente.
+- Un commit por tarea: al terminar cada tarea de `specs/<feature>/tasks.md` (T001, T002…),
+  se commitean solo los archivos de esa tarea, en formato Conventional Commits y con el ID de
+  la tarea en el cuerpo. Sin push. La tarea está terminada cuando está marcada como hecha y
+  los tests están en verde; en las tareas de escribir tests y de verlos fallar, los tests
+  nuevos todavía no compilan o fallan por la razón esperada. Después del commit se muestra qué
+  cambió y cómo se verificó, y se espera la revisión antes de empezar la tarea siguiente. La
+  regla vale solo para esas tareas: cualquier otro cambio se commitea únicamente cuando se pide.
 - Cada test que verifica un criterio de aceptación lo declara con `[Trait("AC", "AC-03")]`
   (uno por criterio), para poder correrlo con `dotnet test --filter "AC=AC-03"`.
 - Validación por historia: al cerrar cada historia de usuario (su checkpoint en la lista de
