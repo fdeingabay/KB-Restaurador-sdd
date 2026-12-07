@@ -58,6 +58,10 @@ dotnet publish KbRestaurador/KbRestaurador.csproj -c Release -r win-x64 --self-c
   escribe el código que los hace pasar, **sin modificar los tests**. Si para que compilen hace
   falta, se agrega solo la firma de la API, con cuerpos que lanzan `NotImplementedException`.
 - Si un test parece estar mal, se avisa antes de cambiarlo; no se ajusta para que pase.
+- Un commit por tarea: al terminar cada tarea de la lista de tareas (tests en verde y tarea
+  marcada como hecha), se commitean solo los archivos de esa tarea, en formato Conventional
+  Commits y con el ID de la tarea en el cuerpo. Sin push. Después del commit se muestra qué
+  cambió y cómo se verificó, y se espera la revisión antes de empezar la tarea siguiente.
 
 ## Qué NO hacer
 - No marcar nada como **excluyente** a partir de los datos del Atlas, aunque ningún espécimen tenga ese valor. Lo excluyente lo carga solo el restaurador; un valor no observado es **sin datos** (RF-16, RF-18, R-03, R-06).
