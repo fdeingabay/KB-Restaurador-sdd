@@ -153,7 +153,7 @@ figura como sin datos y no hay excluyentes que no se hayan cargado.
 - [X] T047 [P] [US2] Escribir `KbRestaurador/Tests/Features/Curaduria/ListarProcesosTests.cs`: con `textoBusqueda = ""` y `soloAcervo = false` devuelve todos los procesos agrupados por sección y, dentro, en el orden del catálogo (FR-024); sin instantánea completa devuelve la lista vacía
 - [X] T048 [P] [US2] Escribir `KbRestaurador/Tests/Features/Curaduria/PantallaInicialTests.cs`: sin ninguna ficha abierta → `Principal` (AC-32); tras `AbrirFicha(id)` y reabrir la base (también copiando `.sqlite`, `-wal` y `-shm` sin cerrar la conexión, como un corte) → `Ficha(id)` (AC-31, datos); sin instantánea completa → `Principal` (FR-025)
 - [X] T049 [P] [US2] Escribir `KbRestaurador/Tests/Features/Atribucion/LeerAtribucionTests.cs`: devuelve exactamente `Graphics Atlas — Image Permanence Institute (IPI)`, `Copyright © Rochester Institute of Technology. All Rights Reserved.` y `https://www.rit.edu/ipi/graphicsatlas/` (AC-40, FR-034)
-- [ ] T050 [US2] Ver fallar T042 a T049
+- [X] T050 [US2] Ver fallar T042 a T049
 
 ### Implementation for User Story 2
 
