@@ -1,3 +1,4 @@
+using System.Globalization;
 using KbRestaurador.Infrastructure;
 
 namespace KbRestaurador.Features.Curaduria;
@@ -25,5 +26,20 @@ public sealed class PantallaInicial
         _base = baseDeDatos;
     }
 
-    public PantallaDeInicio Ejecutar() => throw new NotImplementedException();
+    /// <summary>Sin instantánea completa, o si el último proceso ya no está, es la principal.</summary>
+    public PantallaDeInicio Ejecutar() => _base.Leer<PantallaDeInicio>(c =>
+    {
+        using var comando = c.CreateCommand();
+        comando.CommandText = """
+            SELECT s.valor
+            FROM sesion s
+            WHERE s.clave = 'ultimo_proceso'
+              AND EXISTS (SELECT 1 FROM instantanea WHERE estado = 'completa')
+              AND EXISTS (SELECT 1 FROM proceso p WHERE CAST(p.id AS TEXT) = s.valor)
+            """;
+        return comando.ExecuteScalar() is string valor
+               && int.TryParse(valor, NumberStyles.None, CultureInfo.InvariantCulture, out var idProceso)
+            ? new PantallaDeInicio.Ficha(idProceso)
+            : new PantallaDeInicio.Principal();
+    });
 }
