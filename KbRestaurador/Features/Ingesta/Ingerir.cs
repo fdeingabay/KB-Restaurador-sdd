@@ -6,15 +6,18 @@ using KbRestaurador.Infrastructure;
 namespace KbRestaurador.Features.Ingesta;
 
 /// <summary>
-/// Descarga los recursos del Atlas, los guarda con su hash y carga la instantánea (FR-001 a FR-010;
-/// research R-03 a R-06).
+/// Descarga los recursos del Atlas, los guarda con su hash y carga la instantánea; si hay una
+/// ingesta en curso, la reanuda (FR-001 a FR-010; research R-03 a R-06).
 /// </summary>
 /// <remarks>
 /// Pedidos de a uno, con 1 s de espera (en el <see cref="TimeProvider"/>) antes de cada uno:
 /// <c>filters</c>, el catálogo y una búsqueda por valor en el orden de <c>filters</c>, incluido
 /// <c>Unknown</c>. Cada respuesta se valida y se guarda (archivo y fila de <c>recurso</c>) antes del
 /// pedido siguiente; con los 37 guardados se carga la instantánea en una transacción.
-/// Un corte conserva lo guardado; un contenido que no cierra descarta todo.
+/// Al reanudar se borran los restos (<c>*.tmp</c> y archivos sin fila) y los recursos con fila se
+/// leen desde disco y se revalidan, sin volver a pedirlos. El progreso se informa al empezar y
+/// tras cada recurso guardado (FR-008). Un corte conserva lo guardado; un contenido que no cierra
+/// descarta todo.
 /// </remarks>
 public sealed class Ingerir
 {
@@ -41,18 +44,30 @@ public sealed class Ingerir
     /// <exception cref="InvalidOperationException">La instantánea ya está completa (AC-57).</exception>
     public async Task<FinDeIngesta> Ejecutar(IProgress<ProgresoIngesta>? progreso, CancellationToken ct)
     {
-        var estado = new EstadoIngesta(_base, _almacen).Leer();
+        var estadoIngesta = new EstadoIngesta(_base, _almacen);
+        var estado = estadoIngesta.Leer();
         if (estado is EstadoDeIngesta.Completa)
             throw new InvalidOperationException("La instantánea ya está completa: no se vuelve a descargar el Atlas.");
 
         try
         {
-            // Hasta US5 (T099), una ingesta cortada no se reanuda: se descarta y se empieza de cero.
+            Dictionary<string, RecursoConFila> guardados = [];
             if (estado is EstadoDeIngesta.EnCurso)
-                Descartar();
+            {
+                guardados = LeerGuardados();
+                Limpiar(guardados.Values.Select(r => r.Sha256));
+                estado = estadoIngesta.Leer();
+            }
+            else
+            {
+                Iniciar();
+                estado = new EstadoDeIngesta.EnCurso(0, null);
+            }
 
-            Iniciar();
-            var descarga = await Descargar(progreso, ct);
+            var inicial = (EstadoDeIngesta.EnCurso)estado;
+            progreso?.Report(new ProgresoIngesta(inicial.Descargados, inicial.Total));
+
+            var descarga = await Descargar(guardados, progreso, ct);
             Exigir(CargaInstantanea.Cargar(_base, descarga, _reloj.GetUtcNow()));
             return new FinDeIngesta.Completa();
         }
@@ -63,48 +78,79 @@ public sealed class Ingerir
         }
         catch (NoCierraException ex)
         {
-            Descartar(silencioso: true);
+            Descartar();
             return new FinDeIngesta.Interrumpida($"La descarga se interrumpió: {ex.Detalle} Se descartó lo descargado.");
         }
     }
 
-    private async Task<DescargaCompleta> Descargar(IProgress<ProgresoIngesta>? progreso, CancellationToken ct)
+    private async Task<DescargaCompleta> Descargar(
+        Dictionary<string, RecursoConFila> guardados, IProgress<ProgresoIngesta>? progreso, CancellationToken ct)
     {
         var orden = 0;
+        var descargados = guardados.Count;
+        int? total = null;
+
+        void Avanzar(bool nuevo)
+        {
+            orden++;
+            if (!nuevo)
+                return;
+            descargados++;
+            progreso?.Report(new ProgresoIngesta(descargados, total));
+        }
 
         var urlFilters = ClienteAtlas.UrlFilters;
-        var bytesFilters = await Pedir(urlFilters, _cliente.Filters, ct);
+        var (bytesFilters, nuevoFilters) = await Obtener(urlFilters, _cliente.Filters, guardados, ct);
         var facetas = Interpretar(LectorAtlas.LeerFilters(urlFilters, bytesFilters));
         Validar(ValidacionConsistencia.ValidarFilters(facetas));
-        var recursoFilters = Guardar(urlFilters, bytesFilters, orden++);
+        var recursoFilters = Registrar(urlFilters, bytesFilters, nuevoFilters, orden, guardados);
         var valores = facetas.SelectMany(f => f.Valores).ToList();
-        var total = 2 + valores.Count;
-        progreso?.Report(new ProgresoIngesta(orden, total));
+        total = 2 + valores.Count;
+        Avanzar(nuevoFilters);
 
         var urlCatalogo = ClienteAtlas.UrlCatalogo;
-        var bytesCatalogo = await Pedir(urlCatalogo, _cliente.SectionsWithRelations, ct);
+        var (bytesCatalogo, nuevoCatalogo) = await Obtener(urlCatalogo, _cliente.SectionsWithRelations, guardados, ct);
         var catalogo = Interpretar(LectorAtlas.LeerCatalogo(urlCatalogo, bytesCatalogo));
         Validar(ValidacionConsistencia.ValidarCatalogo(catalogo));
-        var recursoCatalogo = Guardar(urlCatalogo, bytesCatalogo, orden++);
-        progreso?.Report(new ProgresoIngesta(orden, total));
+        var recursoCatalogo = Registrar(urlCatalogo, bytesCatalogo, nuevoCatalogo, orden, guardados);
+        Avanzar(nuevoCatalogo);
 
         var indice = ValidacionConsistencia.Indexar(catalogo);
         var busquedas = new List<BusquedaDescargada>(valores.Count);
         foreach (var valor in valores)
         {
             var url = ClienteAtlas.UrlBusqueda(valor.Id);
-            var bytes = await Pedir(url, c => _cliente.ProcessSearch(valor.Id, c), ct);
+            var (bytes, nuevo) = await Obtener(url, c => _cliente.ProcessSearch(valor.Id, c), guardados, ct);
             var busqueda = Interpretar(LectorAtlas.LeerBusqueda(url, bytes));
             Validar(ValidacionConsistencia.ValidarBusqueda(valor.Id, busqueda, indice));
-            var recurso = Guardar(url, bytes, orden++);
+            var recurso = Registrar(url, bytes, nuevo, orden, guardados);
             var especimenes = busqueda.SelectMany(s => s.Tipos).SelectMany(t => t.Procesos)
                 .SelectMany(p => p.Especimenes).Select(e => e.Id).ToList();
             busquedas.Add(new BusquedaDescargada(valor.Id, recurso, especimenes));
-            progreso?.Report(new ProgresoIngesta(orden, total));
+            Avanzar(nuevo);
         }
 
         return new DescargaCompleta(facetas, recursoFilters, catalogo, recursoCatalogo, busquedas);
     }
+
+    /// <summary>
+    /// Si el recurso ya tiene fila, lo lee desde disco verificando su hash (al reanudar); si no, lo
+    /// pide al Atlas. Devuelve los bytes y si son nuevos.
+    /// </summary>
+    private async Task<(byte[] Bytes, bool Nuevo)> Obtener(
+        string url, Func<CancellationToken, Task<RespuestaAtlas>> pedido, Dictionary<string, RecursoConFila> guardados,
+        CancellationToken ct)
+    {
+        if (!guardados.TryGetValue(url, out var guardado))
+            return (await Pedir(url, pedido, ct), true);
+
+        var leido = _almacen.Leer(guardado.Sha256);
+        return leido.EsExito ? (leido.Valor!, false) : throw new NoCierraException(leido.Mensaje!);
+    }
+
+    /// <summary>Guarda un recurso nuevo, o devuelve la fila del ya guardado.</summary>
+    private long Registrar(string url, byte[] bytes, bool nuevo, int orden, Dictionary<string, RecursoConFila> guardados) =>
+        nuevo ? Guardar(url, bytes, orden) : guardados[url].Id;
 
     /// <summary>Espera 1 s y hace el pedido; devuelve los bytes o sale con un corte o un "no cierra".</summary>
     private async Task<byte[]> Pedir(string url, Func<CancellationToken, Task<RespuestaAtlas>> pedido, CancellationToken ct)
@@ -181,11 +227,36 @@ public sealed class Ingerir
             comando.ExecuteNonQuery();
         }));
 
+    /// <summary>Filas de <c>recurso</c> de la ingesta en curso, por URL.</summary>
+    private Dictionary<string, RecursoConFila> LeerGuardados() => _base.Leer(c =>
+    {
+        using var comando = c.CreateCommand();
+        comando.CommandText = "SELECT url, id, sha256 FROM recurso";
+        using var lector = comando.ExecuteReader();
+        var guardados = new Dictionary<string, RecursoConFila>(StringComparer.Ordinal);
+        while (lector.Read())
+            guardados[lector.GetString(0)] = new RecursoConFila(lector.GetInt64(1), lector.GetString(2));
+        return guardados;
+    });
+
+    /// <summary>Borra los <c>*.tmp</c> y los archivos sin fila; si no puede, es un corte (FR-037).</summary>
+    private void Limpiar(IEnumerable<string> hashesConFila)
+    {
+        try
+        {
+            _almacen.Limpiar(hashesConFila);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new CorteException($"no se pudieron borrar los restos de la descarga anterior ({ex.Message})");
+        }
+    }
+
     /// <summary>
     /// Borra las filas de <c>recurso</c>, la instantánea en curso y los archivos de <c>recursos/</c>.
     /// Como la carga es una sola transacción, una instantánea en curso no tiene datos importados.
     /// </summary>
-    private void Descartar(bool silencioso = false)
+    private void Descartar()
     {
         var resultado = _base.Guardar((c, t) =>
         {
@@ -202,11 +273,8 @@ public sealed class Ingerir
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Los archivos que queden no tienen fila: no cuentan y se borran en el próximo intento.
+            // Los archivos que queden no tienen fila: no cuentan y se borran al reanudar.
         }
-
-        if (!resultado.EsExito && !silencioso)
-            throw new CorteException(resultado.Mensaje!);
     }
 
     private static void Exigir(Resultado resultado)
@@ -219,6 +287,9 @@ public sealed class Ingerir
 
     private static string EnMinuscula(string texto) =>
         texto.Length == 0 ? texto : char.ToLowerInvariant(texto[0]) + texto[1..];
+
+    /// <summary>Una fila de <c>recurso</c> ya guardada.</summary>
+    private sealed record RecursoConFila(long Id, string Sha256);
 
     /// <summary>Se detiene conservando lo guardado (FR-007a, FR-037).</summary>
     private sealed class CorteException(string motivo) : Exception(motivo)
