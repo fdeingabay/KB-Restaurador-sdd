@@ -41,7 +41,7 @@ public sealed class Ingerir
     /// <exception cref="InvalidOperationException">La instantánea ya está completa (AC-57).</exception>
     public async Task<FinDeIngesta> Ejecutar(IProgress<ProgresoIngesta>? progreso, CancellationToken ct)
     {
-        var estado = new EstadoIngesta(_base).Leer();
+        var estado = new EstadoIngesta(_base, _almacen).Leer();
         if (estado is EstadoDeIngesta.Completa)
             throw new InvalidOperationException("La instantánea ya está completa: no se vuelve a descargar el Atlas.");
 

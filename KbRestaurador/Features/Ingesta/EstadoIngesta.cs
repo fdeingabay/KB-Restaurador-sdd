@@ -7,11 +7,15 @@ namespace KbRestaurador.Features.Ingesta;
 public sealed class EstadoIngesta
 {
     private readonly BaseDeDatos _base;
+    private readonly AlmacenRecursos _almacen;
 
-    public EstadoIngesta(BaseDeDatos baseDeDatos)
+    /// <param name="almacen">Para leer el <c>filters</c> guardado y calcular el total (FR-008).</param>
+    public EstadoIngesta(BaseDeDatos baseDeDatos, AlmacenRecursos almacen)
     {
         ArgumentNullException.ThrowIfNull(baseDeDatos);
+        ArgumentNullException.ThrowIfNull(almacen);
         _base = baseDeDatos;
+        _almacen = almacen;
     }
 
     /// <remarks>

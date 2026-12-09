@@ -63,7 +63,7 @@ public partial class App : Application
 
         _clienteAtlas = new ClienteAtlas(TimeProvider.System);
         var almacen = new AlmacenRecursos(_carpeta.RutaRecursos);
-        var estadoIngesta = new EstadoIngesta(_base);
+        var estadoIngesta = new EstadoIngesta(_base, almacen);
         var ingerir = new Ingerir(_base, almacen, _clienteAtlas, TimeProvider.System);
 
         var principal = new PantallaPrincipalViewModel(estadoIngesta, ingerir, new LeerAtribucion(), _cierre.Token);

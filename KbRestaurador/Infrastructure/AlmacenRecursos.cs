@@ -66,6 +66,12 @@ public sealed class AlmacenRecursos
         }
     }
 
+    /// <summary>
+    /// Lee <c>&lt;sha256&gt;.json</c> y verifica que su hash sea el del nombre (al reanudar, FR-006).
+    /// </summary>
+    /// <returns>Los bytes, o Falla en español si falta, no se puede leer o su hash no coincide.</returns>
+    public Resultado<byte[]> Leer(string sha256) => throw new NotImplementedException();
+
     /// <summary>Borra los <c>*.tmp</c> y los recursos cuyo hash no tiene fila (al reanudar).</summary>
     public void Limpiar(IEnumerable<string> hashesConFila)
     {
