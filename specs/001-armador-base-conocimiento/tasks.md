@@ -196,7 +196,7 @@ exactamente esos resultados, órdenes, explicaciones y resumen.
 ### Implementation for User Story 3
 
 - [X] T071 [P] [US3] Implementar `KbRestaurador/Dominio/ValidacionObra.cs` (identificador "obligatorio; no vacío ni solo espacios; comparación exacta", único; proceso obligatorio; ≥ 1 valor; valores del vocabulario)
-- [ ] T072 [P] [US3] Implementar `KbRestaurador/Dominio/Ejecucion.cs`: `Ejecucion(IReadOnlyList<ResultadoObra> Obras, Resumen Resumen)`; `ResultadoObra` (identificador, proceso dictaminado, `TipoDeResultado { MismoProceso, CandidatosQueLoContienen, Incompatible }`, descartados con motivos, candidatos con puesto, típicos y posibles) según data-model.md
+- [X] T072 [P] [US3] Implementar `KbRestaurador/Dominio/Ejecucion.cs`: `Ejecucion(IReadOnlyList<ResultadoObra> Obras, Resumen Resumen)`; `ResultadoObra` (identificador, proceso dictaminado, `TipoDeResultado { MismoProceso, CandidatosQueLoContienen, Incompatible }`, descartados con motivos, candidatos con puesto, típicos y posibles) según data-model.md
 - [ ] T073 [US3] Implementar `KbRestaurador/Dominio/ReglaDeDecision.cs`: `Evaluar(procesos, afirmaciones, obra)` pura, con descarte, orden, puestos, resultado y explicación (FR-030, FR-031)
 - [ ] T074 [P] [US3] Implementar `KbRestaurador/Dominio/Resumen.cs`: `Calcular(resultados)` con cantidad y porcentaje (`decimal`) por resultado
 - [ ] T075 [US3] Implementar `KbRestaurador/Features/Validacion/ListarObras.cs`, `LeerObra.cs`, `GuardarObra.cs` (`Resultado<int> Ejecutar(ObraEditada)`: alta si `Id` es nulo, edición si no; obra y observaciones en una transacción) y `BorrarObra.cs`
