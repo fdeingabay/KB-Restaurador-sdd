@@ -235,7 +235,7 @@ la cobertura con conteos hechos a mano.
 - [X] T090 [US4] Agregar a `KbRestaurador/Features/Curaduria/AbrirFicha.cs` y `FichaDeProceso.cs` la cobertura (con `Cobertura`) y la marca de acervo
 - [X] T091 [US4] Completar `KbRestaurador/Features/Curaduria/ListarProcesos.cs` para que respete `textoBusqueda` y `soloAcervo` con `FiltroDeProcesos`, incluyendo la marca en cada elemento
 - [X] T092 [US4] Actualizar la UI: campo "Buscar", casilla "Solo del acervo" y casilla de acervo por proceso en `KbRestaurador/UI/Principal/ListaProcesosViewModel.cs` y `MainWindow.xaml`; cobertura "M especímenes · A afirmaciones · S facetas sin datos" y casilla de acervo en el encabezado de `KbRestaurador/UI/Curaduria/FichaView.xaml`, recalculada tras cada guardado; si marcar o desmarcar devuelve `Falla`, muestra el mensaje y la casilla vuelve a mostrar lo guardado (FR-037)
-- [ ] T093 [US4] Correr `dotnet test KbRestaurador/KbRestaurador.slnx`: T081 a T085 en verde sin modificarlos
+- [X] T093 [US4] Correr `dotnet test KbRestaurador/KbRestaurador.slnx`: T081 a T085 en verde sin modificarlos
 
 **Checkpoint**: la carga tiene cobertura, acervo y búsqueda, y el núcleo cumple 500 ms.
 
