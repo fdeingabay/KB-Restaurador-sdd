@@ -276,7 +276,7 @@ manual.
 - [X] T103 [P] Escribir `KbRestaurador/Tests/Infrastructure/PortabilidadTests.cs`: con un dato de cada tipo, cerrar, copiar la carpeta completa a otra ruta y abrir: están la instantánea y los datos, y ninguna fila guarda rutas absolutas (AC-44); copiar `datos/` como respaldo, cambiar datos, cerrar, copiar el respaldo encima y abrir: se ven los del respaldo (AC-45)
 - [X] T104 Agregar la instrumentación de medición bajo `#if MEDICION` en `KbRestaurador/UI/Comun/Medicion.cs` (cronómetro desde el evento de la acción hasta `Dispatcher` en `DispatcherPriority.Loaded`, registrado en `datos/medicion.tsv`) y llamarla desde buscar, abrir ficha y guardar afirmación; verificar que la compilación de entrega no la incluye (quickstart M-7)
 - [X] T105 Publicar con `dotnet publish KbRestaurador/KbRestaurador.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/` y verificar que `publish/` tiene `KbRestaurador.exe` con `e_sqlite3.dll` y las DLL nativas de WPF al lado, y que nada se extrae a `%TEMP%` (research R-10)
-- [ ] T106 [P] Correr `dotnet list KbRestaurador/KbRestaurador.slnx package --vulnerable` y registrar el resultado (constitución X)
+- [X] T106 [P] Correr `dotnet list KbRestaurador/KbRestaurador.slnx package --vulnerable` y registrar el resultado (constitución X)
 - [ ] T107 Ejecutar los escenarios manuales M-1 a M-7 de `specs/001-armador-base-conocimiento/quickstart.md` con `publish/KbRestaurador.exe` (M-1 paso 3 solo con D-07) y completar la tabla de la máquina de M-7 en ese archivo
 - [ ] T108 Correr `dotnet test KbRestaurador/KbRestaurador.slnx` completo (sin red) y confirmar 0 warnings, 0 fallas y arquitectura en verde
 

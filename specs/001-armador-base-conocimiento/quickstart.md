@@ -25,6 +25,12 @@ dotnet list KbRestaurador/KbRestaurador.slnx package --vulnerable   # antes de c
 
 Resultado esperado: todos los tests en verde; `publish/` con `KbRestaurador.exe` y las DLL nativas.
 
+Registro de la revisión de paquetes vulnerables (constitución X):
+
+| Fecha | Comando | Resultado |
+|---|---|---|
+| 2026-12-09 | `dotnet list KbRestaurador/KbRestaurador.slnx package --vulnerable --include-transitive` (origen nuget.org) | Ningún paquete vulnerable, directo ni transitivo, en `KbRestaurador` ni en `KbRestaurador.Tests` |
+
 ## Qué cubren los tests automáticos
 
 | Grupo | Criterios |
