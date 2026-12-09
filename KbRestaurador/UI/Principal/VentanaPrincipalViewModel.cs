@@ -2,6 +2,7 @@ using KbRestaurador.Features.Curaduria;
 using KbRestaurador.Features.Ingesta;
 using KbRestaurador.UI.Comun;
 using KbRestaurador.UI.Curaduria;
+using KbRestaurador.UI.Validacion;
 
 namespace KbRestaurador.UI.Principal;
 
@@ -17,20 +18,25 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
     private readonly PantallaPrincipalViewModel _principal;
     private readonly EstadoIngesta _estado;
     private readonly Func<int, FichaViewModel> _crearFicha;
+    private readonly Func<Action<object>, ConjuntoViewModel> _crearConjunto;
 
     private object? _contenido;
     private bool _hayInstantaneaCompleta;
 
     /// <param name="crearFicha">Abre la ficha de un proceso (guarda que fue la última abierta).</param>
+    /// <param name="crearConjunto">Abre el conjunto de control; recibe cómo mostrar sus pantallas.</param>
     /// <param name="inicio">Qué se muestra al iniciar: la última ficha abierta o la principal (FR-025).</param>
     public VentanaPrincipalViewModel(
         PantallaPrincipalViewModel principal,
         ListaProcesosViewModel lista,
         EstadoIngesta estado,
         Func<int, FichaViewModel> crearFicha,
+        Func<Action<object>, ConjuntoViewModel> crearConjunto,
         PantallaDeInicio inicio)
     {
+        ArgumentNullException.ThrowIfNull(crearConjunto);
         ArgumentNullException.ThrowIfNull(inicio);
+        _crearConjunto = crearConjunto;
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(lista);
         ArgumentNullException.ThrowIfNull(estado);
@@ -40,6 +46,7 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
         _crearFicha = crearFicha;
         Lista = lista;
         IrAInicio = new ComandoRelevo(MostrarPrincipal);
+        AbrirConjunto = new ComandoRelevo(MostrarConjunto, () => HayInstantaneaCompleta);
 
         _principal.InstantaneaCompletada += (_, _) => Actualizar();
         Lista.ProcesoElegido += (_, idProceso) => MostrarFicha(idProceso);
@@ -54,6 +61,9 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
 
     public ComandoRelevo IrAInicio { get; }
 
+    /// <summary>"Conjunto de control": disponible solo con instantánea completa (FR-025).</summary>
+    public ComandoRelevo AbrirConjunto { get; }
+
     public object? Contenido
     {
         get => _contenido;
@@ -65,15 +75,14 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
         get => _hayInstantaneaCompleta;
         private set
         {
-            if (Asignar(ref _hayInstantaneaCompleta, value))
-                Avisar(nameof(MostrarAvisoSinInstantanea));
+            if (!Asignar(ref _hayInstantaneaCompleta, value))
+                return;
+            Avisar(nameof(MostrarAvisoSinInstantanea));
+            AbrirConjunto?.Reevaluar();
         }
     }
 
     public bool MostrarAvisoSinInstantanea => !HayInstantaneaCompleta;
-
-    /// <summary>El conjunto de control llega con US3; hasta entonces el botón queda deshabilitado.</summary>
-    public bool ConjuntoDisponible => false;
 
     private void Actualizar()
     {
@@ -85,6 +94,12 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
     {
         Contenido = _crearFicha(idProceso);
         Lista.Marcar(idProceso);
+    }
+
+    private void MostrarConjunto()
+    {
+        Contenido = _crearConjunto(pantalla => Contenido = pantalla);
+        Lista.Marcar(null);
     }
 
     private void MostrarPrincipal()

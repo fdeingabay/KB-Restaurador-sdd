@@ -6,10 +6,12 @@ using KbRestaurador.Externos.Atlas;
 using KbRestaurador.Features.Atribucion;
 using KbRestaurador.Features.Curaduria;
 using KbRestaurador.Features.Ingesta;
+using KbRestaurador.Features.Validacion;
 using KbRestaurador.Features.Vocabulario;
 using KbRestaurador.Infrastructure;
 using KbRestaurador.UI.Curaduria;
 using KbRestaurador.UI.Principal;
+using KbRestaurador.UI.Validacion;
 using Microsoft.Data.Sqlite;
 
 namespace KbRestaurador;
@@ -73,10 +75,19 @@ public partial class App : Application
         FichaViewModel CrearFicha(int idProceso) =>
             new(abrirFicha.Ejecutar(idProceso), guardarAfirmacion, retirarAfirmacion, guardarTermino);
 
+        var listarObras = new ListarObras(_base);
+        var leerObra = new LeerObra(_base);
+        var guardarObra = new GuardarObra(_base);
+        var borrarObra = new BorrarObra(_base);
+        var ejecutarConjunto = new EjecutarConjunto(_base);
+        var formularioDeObra = new LeerFormularioDeObra(_base);
+        ConjuntoViewModel CrearConjunto(Action<object> mostrar) =>
+            new(listarObras, leerObra, guardarObra, borrarObra, ejecutarConjunto, formularioDeObra, mostrar);
+
         MainWindow = new MainWindow
         {
             DataContext = new VentanaPrincipalViewModel(
-                principal, lista, estadoIngesta, CrearFicha, new PantallaInicial(_base).Ejecutar()),
+                principal, lista, estadoIngesta, CrearFicha, CrearConjunto, new PantallaInicial(_base).Ejecutar()),
         };
         // Cerrar la ventana durante una ingesta la corta: termina como Cortada y conserva lo guardado.
         MainWindow.Closing += (_, _) => _cierre.Cancel();
