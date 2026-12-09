@@ -20,6 +20,29 @@ public sealed class ListarProcesos
     }
 
     /// <summary>Sin instantánea completa, la lista está vacía.</summary>
-    public IReadOnlyList<SeccionDeLista> Ejecutar(string textoBusqueda, bool soloAcervo) =>
-        throw new NotImplementedException();
+    /// <remarks>Por ahora solo con <c>("", false)</c>: la búsqueda y el filtro de acervo llegan con US4.</remarks>
+    public IReadOnlyList<SeccionDeLista> Ejecutar(string textoBusqueda, bool soloAcervo) => _base.Leer(c =>
+    {
+        using var comando = c.CreateCommand();
+        comando.CommandText = """
+            SELECT s.id, s.nombre, p.id, p.nombre
+            FROM proceso p
+            JOIN tipo t ON t.id = p.tipo_id
+            JOIN seccion s ON s.id = t.seccion_id
+            WHERE EXISTS (SELECT 1 FROM instantanea WHERE estado = 'completa')
+            ORDER BY s.orden, t.orden, p.orden
+            """;
+        using var lector = comando.ExecuteReader();
+
+        var secciones = new List<(int Id, string Nombre, List<ProcesoDeLista> Procesos)>();
+        while (lector.Read())
+        {
+            var idSeccion = lector.GetInt32(0);
+            if (secciones.Count == 0 || secciones[^1].Id != idSeccion)
+                secciones.Add((idSeccion, lector.GetString(1), []));
+            secciones[^1].Procesos.Add(new ProcesoDeLista(lector.GetInt32(2), lector.GetString(3)));
+        }
+
+        return (IReadOnlyList<SeccionDeLista>)secciones.Select(s => new SeccionDeLista(s.Id, s.Nombre, s.Procesos)).ToList();
+    });
 }
