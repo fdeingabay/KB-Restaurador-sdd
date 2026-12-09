@@ -1,19 +1,72 @@
+using KbRestaurador.Features.Ingesta;
 using KbRestaurador.UI.Comun;
 
 namespace KbRestaurador.UI.Principal;
 
 /// <summary>
 /// Viewmodel de la ventana principal: el contenido de la derecha es el viewmodel de la pantalla
-/// actual, que la ventana dibuja con su <c>DataTemplate</c> (research R-12). Las pantallas se
-/// agregan con sus historias.
+/// actual, que la ventana dibuja con su <c>DataTemplate</c> (research R-12). Sin instantánea
+/// completa, la lista y el conjunto de control no están disponibles (FR-025).
 /// </summary>
 public sealed class VentanaPrincipalViewModel : ObservableBase
 {
+    public const string AvisoSinInstantanea = "Primero hay que completar la ingesta";
+
+    private readonly PantallaPrincipalViewModel _principal;
+    private readonly EstadoIngesta _estado;
+
     private object? _contenido;
+    private bool _hayInstantaneaCompleta;
+
+    public VentanaPrincipalViewModel(PantallaPrincipalViewModel principal, ListaProcesosViewModel lista, EstadoIngesta estado)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(lista);
+        ArgumentNullException.ThrowIfNull(estado);
+        _principal = principal;
+        _estado = estado;
+        Lista = lista;
+        IrAInicio = new ComandoRelevo(MostrarPrincipal);
+
+        _principal.InstantaneaCompletada += (_, _) => Actualizar();
+        Actualizar();
+        MostrarPrincipal();
+    }
+
+    public ListaProcesosViewModel Lista { get; }
+
+    public ComandoRelevo IrAInicio { get; }
 
     public object? Contenido
     {
         get => _contenido;
-        set => Asignar(ref _contenido, value);
+        private set => Asignar(ref _contenido, value);
+    }
+
+    public bool HayInstantaneaCompleta
+    {
+        get => _hayInstantaneaCompleta;
+        private set
+        {
+            if (Asignar(ref _hayInstantaneaCompleta, value))
+                Avisar(nameof(MostrarAvisoSinInstantanea));
+        }
+    }
+
+    public bool MostrarAvisoSinInstantanea => !HayInstantaneaCompleta;
+
+    /// <summary>El conjunto de control llega con US3; hasta entonces el botón queda deshabilitado.</summary>
+    public bool ConjuntoDisponible => false;
+
+    private void Actualizar()
+    {
+        HayInstantaneaCompleta = _estado.Leer() is EstadoDeIngesta.Completa;
+        Lista.Recargar(HayInstantaneaCompleta);
+    }
+
+    private void MostrarPrincipal()
+    {
+        Contenido = _principal;
+        Lista.Marcar(null);
     }
 }

@@ -6,6 +6,7 @@
         Width="1200" Height="800" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
         <!-- Un DataTemplate por viewmodel de pantalla (Principal, Ficha, Conjunto, Obra, Reporte);
              se agregan con cada historia. -->
         <DataTemplate DataType="{x:Type local:PantallaPrincipalViewModel}">
@@ -16,8 +17,10 @@
     <DockPanel>
         <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="LightGray" Padding="8">
             <StackPanel Orientation="Horizontal">
-                <Button x:Name="BotonInicio" Content="Inicio" Padding="12,4" Margin="0,0,8,0" />
-                <Button x:Name="BotonConjunto" Content="Conjunto de control" Padding="12,4" />
+                <Button x:Name="BotonInicio" Content="Inicio" Padding="12,4" Margin="0,0,8,0"
+                        Command="{Binding IrAInicio}" />
+                <Button x:Name="BotonConjunto" Content="Conjunto de control" Padding="12,4"
+                        IsEnabled="{Binding ConjuntoDisponible}" />
             </StackPanel>
         </Border>
 
@@ -28,8 +31,38 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Panel izquierdo: búsqueda, filtro de acervo y lista de procesos (US4). -->
-            <Border x:Name="PanelLista" Grid.Column="0" Padding="8" />
+            <!-- Panel izquierdo: lista de procesos por sección (FR-024); búsqueda y acervo llegan con US4. -->
+            <Border x:Name="PanelLista" Grid.Column="0" Padding="8">
+                <DockPanel>
+                    <DockPanel.Resources>
+                        <CollectionViewSource x:Key="ProcesosPorSeccion" Source="{Binding Lista.Procesos}">
+                            <CollectionViewSource.GroupDescriptions>
+                                <PropertyGroupDescription PropertyName="Seccion" />
+                            </CollectionViewSource.GroupDescriptions>
+                        </CollectionViewSource>
+                    </DockPanel.Resources>
+
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" FontStyle="Italic"
+                               Text="{x:Static local:VentanaPrincipalViewModel.AvisoSinInstantanea}"
+                               Visibility="{Binding MostrarAvisoSinInstantanea, Converter={StaticResource Visible}}" />
+
+                    <ListBox x:Name="ListaProcesos" AutomationProperties.Name="Procesos"
+                             ItemsSource="{Binding Source={StaticResource ProcesosPorSeccion}}"
+                             SelectedItem="{Binding Lista.Seleccionado}"
+                             IsEnabled="{Binding Lista.Habilitada}"
+                             DisplayMemberPath="Nombre" BorderThickness="0">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                    </ListBox>
+                </DockPanel>
+            </Border>
 
             <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="LightGray" />
 

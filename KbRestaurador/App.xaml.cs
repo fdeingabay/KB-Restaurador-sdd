@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Markup;
 using KbRestaurador.Externos.Atlas;
+using KbRestaurador.Features.Curaduria;
 using KbRestaurador.Features.Ingesta;
 using KbRestaurador.Infrastructure;
 using KbRestaurador.UI.Principal;
@@ -61,7 +62,8 @@ public partial class App : Application
         var ingerir = new Ingerir(_base, almacen, _clienteAtlas, TimeProvider.System);
 
         var principal = new PantallaPrincipalViewModel(estadoIngesta, ingerir, _cierre.Token);
-        MainWindow = new MainWindow { DataContext = new VentanaPrincipalViewModel { Contenido = principal } };
+        var lista = new ListaProcesosViewModel(new ListarProcesos(_base));
+        MainWindow = new MainWindow { DataContext = new VentanaPrincipalViewModel(principal, lista, estadoIngesta) };
         // Cerrar la ventana durante una ingesta la corta: termina como Cortada y conserva lo guardado.
         MainWindow.Closing += (_, _) => _cierre.Cancel();
         MainWindow.Show();
