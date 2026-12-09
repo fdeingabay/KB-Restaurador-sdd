@@ -95,8 +95,8 @@ public sealed class AcervoYBusquedaTests : IDisposable
 
     [Theory]
     [Trait("AC", "AC-30")]
-    [InlineData("type", new[] { Collotype, Woodburytype })]
-    [InlineData("TYPE", new[] { Collotype, Woodburytype })]
+    [InlineData("type", new[] { Daguerreotype, Collotype, Woodburytype })]
+    [InlineData("TYPE", new[] { Daguerreotype, Collotype, Woodburytype })]
     [InlineData("al", new[] { SaltedPaper, Albumen })]
     [InlineData("er", new[] { SaltedPaper, Daguerreotype })]
     [InlineData("zzz", new int[0])]
@@ -108,7 +108,7 @@ public sealed class AcervoYBusquedaTests : IDisposable
     [Fact]
     public void La_busqueda_deja_solo_las_secciones_con_algun_proceso()
     {
-        var lista = new ListarProcesos(Base).Ejecutar("type", false);
+        var lista = new ListarProcesos(Base).Ejecutar("wood", false);
 
         Assert.Equal(["Photomechanical"], lista.Select(s => s.Nombre));
     }
