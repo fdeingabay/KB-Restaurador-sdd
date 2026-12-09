@@ -7,8 +7,8 @@ namespace KbRestaurador.UI.Principal;
 
 /// <summary>
 /// Pantalla principal (contracts/pantallas.md): atribución del Atlas siempre visible (AC-40) y estado
-/// de la instantánea. Sin instantánea completa ofrece descargarla; completa, muestra su fecha y la
-/// acción no existe (AC-57).
+/// de la instantánea. Sin instantánea ofrece descargarla; en curso o cortada, retomarla, con el
+/// progreso "N de T recursos" (FR-008); completa, muestra su fecha y la acción no existe (AC-57).
 /// </summary>
 public sealed class PantallaPrincipalViewModel : ObservableBase
 {
@@ -20,6 +20,8 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
     private string? _fechaInstantanea;
     private bool _descargando;
     private string? _mensaje;
+    private bool _enCurso;
+    private string? _progreso;
 
     public PantallaPrincipalViewModel(
         EstadoIngesta estado, Ingerir ingerir, LeerAtribucion leerAtribucion, CancellationToken cierre)
@@ -51,8 +53,23 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
         }
     }
 
-    /// <summary>El botón "Descargar datos del Atlas" existe solo sin instantánea completa.</summary>
+    /// <summary>El botón de descarga existe solo sin instantánea completa.</summary>
     public bool MostrarDescarga => !HayInstantaneaCompleta;
+
+    /// <summary>"Descargar datos del Atlas" o, con una ingesta sin completar, "Retomar descarga".</summary>
+    public string TextoDescarga => _enCurso ? "Retomar descarga" : "Descargar datos del Atlas";
+
+    /// <summary>Explicación junto al botón.</summary>
+    public string Explicacion => _enCurso
+        ? "La descarga de los datos del Atlas quedó sin terminar. Al retomarla no se vuelve a pedir lo ya descargado (hace falta conexión a internet)."
+        : "Todavía no hay datos del Atlas. Para empezar, descargalos (hace falta conexión a internet).";
+
+    /// <summary>"N de T recursos", o "N recursos" mientras T no se conoce; nulo sin ingesta empezada.</summary>
+    public string? Progreso
+    {
+        get => _progreso;
+        private set => Asignar(ref _progreso, value);
+    }
 
     public string? FechaInstantanea
     {
@@ -77,6 +94,10 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
     {
         var estado = _estado.Leer();
         HayInstantaneaCompleta = estado is EstadoDeIngesta.Completa;
+        _enCurso = estado is EstadoDeIngesta.EnCurso;
+        Avisar(nameof(TextoDescarga));
+        Avisar(nameof(Explicacion));
+        Progreso = estado is EstadoDeIngesta.EnCurso enCurso ? TextoDeProgreso(enCurso.Descargados, enCurso.Total) : null;
         FechaInstantanea = estado is EstadoDeIngesta.Completa completa
             ? "Datos del Atlas descargados el " +
               completa.Fecha.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy, HH:mm", CultureInfo.CurrentCulture) + "."
@@ -91,7 +112,9 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
         Descargar.Reevaluar();
         try
         {
-            var fin = await Task.Run(() => _ingerir.Ejecutar(null, _cierre));
+            // Progress<T> se crea en el hilo de la interfaz: cada informe vuelve a ese hilo.
+            var progreso = new Progress<ProgresoIngesta>(p => Progreso = TextoDeProgreso(p.Descargados, p.Total));
+            var fin = await Task.Run(() => _ingerir.Ejecutar(progreso, _cierre));
             Mensaje = fin switch
             {
                 FinDeIngesta.Cortada cortada => cortada.Mensaje,
@@ -111,5 +134,11 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
 
         if (HayInstantaneaCompleta)
             InstantaneaCompletada?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string TextoDeProgreso(int descargados, int? total)
+    {
+        var unidad = (total ?? descargados) == 1 ? "recurso" : "recursos";
+        return total is null ? $"{descargados} {unidad}" : $"{descargados} de {total} {unidad}";
     }
 }

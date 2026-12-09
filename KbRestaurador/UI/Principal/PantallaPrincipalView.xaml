@@ -24,12 +24,13 @@
                    Visibility="{Binding HayInstantaneaCompleta, Converter={StaticResource Visible}}" />
 
         <StackPanel Visibility="{Binding MostrarDescarga, Converter={StaticResource Visible}}">
-            <TextBlock Text="Todavía no hay datos del Atlas. Para empezar, descargalos (hace falta conexión a internet)."
-                       TextWrapping="Wrap" Margin="0,0,0,12" />
-            <Button Content="Descargar datos del Atlas" Command="{Binding Descargar}"
+            <TextBlock Text="{Binding Explicacion}" TextWrapping="Wrap" Margin="0,0,0,12" />
+            <Button Content="{Binding TextoDescarga}" Command="{Binding Descargar}"
                     HorizontalAlignment="Left" Padding="16,6" />
             <TextBlock Text="Descargando datos del Atlas…" Margin="0,12,0,0"
                        Visibility="{Binding Descargando, Converter={StaticResource Visible}}" />
+            <!-- Progreso tras cada pedido, también al reabrir con la ingesta sin completar (FR-008). -->
+            <TextBlock Text="{Binding Progreso}" Margin="0,4,0,0" />
         </StackPanel>
 
         <TextBlock Text="{Binding Mensaje}" TextWrapping="Wrap" Margin="0,16,0,0" Foreground="DarkRed" />
