@@ -1,4 +1,5 @@
 using System.Globalization;
+using KbRestaurador.Externos.Atlas;
 using KbRestaurador.Infrastructure;
 
 namespace KbRestaurador.Features.Ingesta;
@@ -19,23 +20,41 @@ public sealed class EstadoIngesta
     }
 
     /// <remarks>
-    /// En curso, <see cref="EstadoDeIngesta.EnCurso.Total"/> queda sin informar: el progreso visible
-    /// (FR-008) llega con la reanudación (US5).
+    /// En curso, el total es 2 + los valores de <c>filters</c> (incluidos los <c>Unknown</c>) desde que
+    /// ese recurso está guardado; antes, o si su archivo no se puede leer, queda sin informar (FR-008).
     /// </remarks>
-    public EstadoDeIngesta Leer() => _base.Leer<EstadoDeIngesta>(c =>
+    public EstadoDeIngesta Leer()
     {
-        using var comando = c.CreateCommand();
-        comando.CommandText = """
-            SELECT estado, completada_en, (SELECT COUNT(*) FROM recurso)
-            FROM instantanea WHERE id = 1
-            """;
-        using var lector = comando.ExecuteReader();
-        if (!lector.Read())
-            return new EstadoDeIngesta.SinInstantanea();
+        var (estado, descargados, shaFilters) = _base.Leer(c =>
+        {
+            using var comando = c.CreateCommand();
+            comando.CommandText = """
+                SELECT i.estado, i.completada_en, (SELECT COUNT(*) FROM recurso),
+                       (SELECT sha256 FROM recurso WHERE url = $filters)
+                FROM instantanea i WHERE i.id = 1
+                """;
+            comando.Parameters.AddWithValue("$filters", ClienteAtlas.UrlFilters);
+            using var lector = comando.ExecuteReader();
+            if (!lector.Read())
+                return ((EstadoDeIngesta?)new EstadoDeIngesta.SinInstantanea(), 0, (string?)null);
+            if (lector.GetString(0) == "completa")
+                return (new EstadoDeIngesta.Completa(DateTimeOffset.Parse(
+                    lector.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)), 0, null);
+            return (null, lector.GetInt32(2), lector.IsDBNull(3) ? null : lector.GetString(3));
+        });
 
-        return lector.GetString(0) == "completa"
-            ? new EstadoDeIngesta.Completa(DateTimeOffset.Parse(
-                lector.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))
-            : new EstadoDeIngesta.EnCurso(lector.GetInt32(2), null);
-    });
+        return estado ?? new EstadoDeIngesta.EnCurso(descargados, Total(shaFilters));
+    }
+
+    /// <summary>2 + valores del <c>filters</c> guardado, o nulo si no está o no se puede leer.</summary>
+    internal int? Total(string? shaFilters)
+    {
+        if (shaFilters is null)
+            return null;
+        var bytes = _almacen.Leer(shaFilters);
+        if (!bytes.EsExito)
+            return null;
+        var filters = LectorAtlas.LeerFilters(ClienteAtlas.UrlFilters, bytes.Valor!);
+        return filters.EsValida ? 2 + filters.Valor!.Sum(f => f.Valores.Count) : null;
+    }
 }

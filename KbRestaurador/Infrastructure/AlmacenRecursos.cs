@@ -70,7 +70,31 @@ public sealed class AlmacenRecursos
     /// Lee <c>&lt;sha256&gt;.json</c> y verifica que su hash sea el del nombre (al reanudar, FR-006).
     /// </summary>
     /// <returns>Los bytes, o Falla en español si falta, no se puede leer o su hash no coincide.</returns>
-    public Resultado<byte[]> Leer(string sha256) => throw new NotImplementedException();
+    public Resultado<byte[]> Leer(string sha256)
+    {
+        ArgumentNullException.ThrowIfNull(sha256);
+        if (sha256.Length != 64 || !sha256.All(char.IsAsciiHexDigitLower))
+            return Resultado<byte[]>.Falla($"la huella del recurso guardado no es válida ({sha256}).");
+
+        var ruta = Path.Combine(_ruta, sha256 + ExtensionRecurso);
+        byte[] contenido;
+        try
+        {
+            contenido = File.ReadAllBytes(ruta);
+        }
+        catch (FileNotFoundException)
+        {
+            return Resultado<byte[]>.Falla($"falta el archivo de un recurso ya descargado ({sha256}{ExtensionRecurso}).");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Resultado<byte[]>.Falla($"no se pudo leer un recurso ya descargado ({sha256}{ExtensionRecurso}: {ex.Message}).");
+        }
+
+        return Sha256(contenido) == sha256
+            ? Resultado<byte[]>.Exito(contenido)
+            : Resultado<byte[]>.Falla($"un recurso ya descargado cambió en el disco: su huella no coincide ({sha256}{ExtensionRecurso}).");
+    }
 
     /// <summary>Borra los <c>*.tmp</c> y los recursos cuyo hash no tiene fila (al reanudar).</summary>
     public void Limpiar(IEnumerable<string> hashesConFila)
