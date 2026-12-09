@@ -11,24 +11,41 @@ namespace KbRestaurador.UI.Curaduria;
 /// </summary>
 public sealed class FichaViewModel : ObservableBase
 {
+    private readonly MarcarAcervo _marcarAcervo;
+    private readonly int _m;
+    private readonly List<(int IdFaceta, FilaViewModel Fila)> _filas = [];
+
     private string? _mensaje;
+    private bool _enAcervo;
+    private Cobertura _cobertura;
 
     public FichaViewModel(
-        FichaDeProceso ficha, GuardarAfirmacion guardar, RetirarAfirmacion retirar, GuardarTermino guardarTermino)
+        FichaDeProceso ficha,
+        GuardarAfirmacion guardar,
+        RetirarAfirmacion retirar,
+        GuardarTermino guardarTermino,
+        MarcarAcervo marcarAcervo)
     {
         ArgumentNullException.ThrowIfNull(ficha);
+        ArgumentNullException.ThrowIfNull(marcarAcervo);
+        _marcarAcervo = marcarAcervo;
+        _m = ficha.M;
+        _cobertura = ficha.Cobertura;
+        _enAcervo = ficha.EnAcervo;
         IdProceso = ficha.IdProceso;
         Nombre = ficha.Nombre;
         Ubicacion = $"{ficha.Seccion} › {ficha.Tipo}";
-        Especimenes = ficha.M == 1 ? "1 espécimen en el Atlas" : $"{ficha.M} especímenes en el Atlas";
         Vistas = ficha.Vistas.Select(v => new VistaViewModel(
             NombreDe(v.Vista),
             v.Facetas.Select(f => new FacetaViewModel(
                 f.NombreEspanol,
                 f.NombreAtlas,
-                f.Filas.Select(fila => new FilaViewModel(
-                    ficha.IdProceso, fila, guardar, retirar, guardarTermino, m => Mensaje = m)).ToList())).ToList())).ToList();
+                f.Filas.Select(fila => Fila(f.IdFaceta, new FilaViewModel(
+                    ficha.IdProceso, fila, guardar, retirar, guardarTermino, m => Mensaje = m))).ToList())).ToList())).ToList();
     }
+
+    /// <summary>Se guardó la marca de acervo desde la ficha.</summary>
+    public event EventHandler<bool>? AcervoCambiado;
 
     public int IdProceso { get; }
 
@@ -37,7 +54,34 @@ public sealed class FichaViewModel : ObservableBase
     /// <summary>Sección y tipo.</summary>
     public string Ubicacion { get; }
 
-    public string Especimenes { get; }
+    /// <summary>"M especímenes · A afirmaciones · S facetas sin datos" (FR-021), recalculada tras cada guardado.</summary>
+    public string Cobertura =>
+        $"{Contar(_cobertura.Especimenes, "espécimen", "especímenes")} · " +
+        $"{Contar(_cobertura.Afirmaciones, "afirmación", "afirmaciones")} · " +
+        $"{Contar(_cobertura.FacetasSinDatos, "faceta sin datos", "facetas sin datos")}";
+
+    /// <summary>Casilla de acervo del encabezado (FR-022); si no se puede guardar, vuelve a lo guardado.</summary>
+    public bool EnAcervo
+    {
+        get => _enAcervo;
+        set
+        {
+            if (value == _enAcervo)
+                return;
+            var resultado = _marcarAcervo.Ejecutar(IdProceso, value);
+            Mensaje = resultado.Mensaje;
+            if (resultado.EsExito)
+            {
+                _enAcervo = value;
+                Avisar(nameof(EnAcervo));
+                AcervoCambiado?.Invoke(this, value);
+            }
+            else
+            {
+                AvisarDespues(nameof(EnAcervo));
+            }
+        }
+    }
 
     public IReadOnlyList<VistaViewModel> Vistas { get; }
 
@@ -46,6 +90,43 @@ public sealed class FichaViewModel : ObservableBase
     {
         get => _mensaje;
         private set => Asignar(ref _mensaje, value);
+    }
+
+    /// <summary>Muestra una marca guardada desde la lista, sin volver a guardarla.</summary>
+    public void MostrarAcervo(bool enAcervo)
+    {
+        _enAcervo = enAcervo;
+        Avisar(nameof(EnAcervo));
+    }
+
+    private FilaViewModel Fila(int idFaceta, FilaViewModel fila)
+    {
+        _filas.Add((idFaceta, fila));
+        // La fila avisa FuenteVigente cada vez que muestra lo guardado: se recalcula la cobertura.
+        fila.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FilaViewModel.FuenteVigente))
+                RecalcularCobertura();
+        };
+        return fila;
+    }
+
+    private void RecalcularCobertura()
+    {
+        _cobertura = Dominio.Cobertura.Calcular(_m, _filas.Where(f => f.Fila.TieneAfirmacion).Select(f => f.IdFaceta).ToList());
+        Avisar(nameof(Cobertura));
+    }
+
+    private static string Contar(int cantidad, string singular, string plural) =>
+        $"{cantidad} {(cantidad == 1 ? singular : plural)}";
+
+    private void AvisarDespues(string propiedad)
+    {
+        var despachador = System.Windows.Application.Current?.Dispatcher;
+        if (despachador is null)
+            Avisar(propiedad);
+        else
+            despachador.BeginInvoke(() => Avisar(propiedad));
     }
 
     private static string NombreDe(Vista vista) => vista switch

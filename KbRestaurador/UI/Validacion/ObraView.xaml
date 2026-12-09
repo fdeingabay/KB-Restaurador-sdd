@@ -26,7 +26,7 @@
                      AutomationProperties.Name="Identificador" />
             <TextBlock Grid.Row="1" Text="Proceso dictaminado:" VerticalAlignment="Center" Margin="0,0,8,0" />
             <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Source={StaticResource ProcesosPorSeccion}}"
-                      SelectedItem="{Binding Proceso}" DisplayMemberPath="Nombre"
+                      SelectedItem="{Binding Proceso}" DisplayMemberPath="Nombre" IsSynchronizedWithCurrentItem="False"
                       AutomationProperties.Name="Proceso dictaminado">
                 <ComboBox.ItemContainerStyle>
                     <Style TargetType="ComboBoxItem">

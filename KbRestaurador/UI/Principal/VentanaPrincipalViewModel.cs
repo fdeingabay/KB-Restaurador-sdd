@@ -50,6 +50,11 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
 
         _principal.InstantaneaCompletada += (_, _) => Actualizar();
         Lista.ProcesoElegido += (_, idProceso) => MostrarFicha(idProceso);
+        Lista.AcervoCambiado += (_, cambio) =>
+        {
+            if (Contenido is FichaViewModel abierta && abierta.IdProceso == cambio.IdProceso)
+                abierta.MostrarAcervo(cambio.EnAcervo);
+        };
         Actualizar();
         if (inicio is PantallaDeInicio.Ficha ficha)
             MostrarFicha(ficha.IdProceso);
@@ -92,7 +97,9 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
 
     private void MostrarFicha(int idProceso)
     {
-        Contenido = _crearFicha(idProceso);
+        var ficha = _crearFicha(idProceso);
+        ficha.AcervoCambiado += (_, enAcervo) => Lista.MostrarAcervo(ficha.IdProceso, enAcervo);
+        Contenido = ficha;
         Lista.Marcar(idProceso);
     }
 

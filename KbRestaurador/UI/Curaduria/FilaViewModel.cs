@@ -117,6 +117,9 @@ public sealed class FilaViewModel : ObservableBase
         }
     }
 
+    /// <summary>El par tiene una afirmación guardada (típico, posible o excluyente).</summary>
+    public bool TieneAfirmacion => _vigente is not null;
+
     /// <summary>Fuente de la afirmación vigente, para la columna Fuente.</summary>
     public string FuenteVigente => _vigente?.Fuente switch
     {

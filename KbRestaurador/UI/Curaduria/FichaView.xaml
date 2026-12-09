@@ -9,7 +9,8 @@
         <StackPanel Margin="0,0,16,16" Grid.IsSharedSizeScope="True">
             <TextBlock Text="{Binding Nombre}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Ubicacion}" Foreground="DimGray" Margin="0,2,0,0" />
-            <TextBlock Text="{Binding Especimenes}" Margin="0,2,0,0" />
+            <TextBlock Text="{Binding Cobertura}" Margin="0,2,0,0" />
+            <CheckBox Content="Presente en el acervo" IsChecked="{Binding EnAcervo}" Margin="0,6,0,0" />
             <TextBlock Text="{Binding Mensaje}" Foreground="DarkRed" TextWrapping="Wrap" Margin="0,8,0,0" />
 
             <ItemsControl ItemsSource="{Binding Vistas}" Focusable="False">

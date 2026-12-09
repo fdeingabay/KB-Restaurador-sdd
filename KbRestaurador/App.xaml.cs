@@ -67,13 +67,14 @@ public partial class App : Application
         var ingerir = new Ingerir(_base, almacen, _clienteAtlas, TimeProvider.System);
 
         var principal = new PantallaPrincipalViewModel(estadoIngesta, ingerir, new LeerAtribucion(), _cierre.Token);
-        var lista = new ListaProcesosViewModel(new ListarProcesos(_base));
+        var marcarAcervo = new MarcarAcervo(_base);
+        var lista = new ListaProcesosViewModel(new ListarProcesos(_base), marcarAcervo);
         var abrirFicha = new AbrirFicha(_base);
         var guardarAfirmacion = new GuardarAfirmacion(_base);
         var retirarAfirmacion = new RetirarAfirmacion(_base);
         var guardarTermino = new GuardarTermino(_base);
         FichaViewModel CrearFicha(int idProceso) =>
-            new(abrirFicha.Ejecutar(idProceso), guardarAfirmacion, retirarAfirmacion, guardarTermino);
+            new(abrirFicha.Ejecutar(idProceso), guardarAfirmacion, retirarAfirmacion, guardarTermino, marcarAcervo);
 
         var listarObras = new ListarObras(_base);
         var leerObra = new LeerObra(_base);

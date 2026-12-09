@@ -45,7 +45,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Panel izquierdo: lista de procesos por sección (FR-024); búsqueda y acervo llegan con US4. -->
+            <!-- Panel izquierdo: búsqueda, filtro de acervo y lista de procesos por sección (FR-022 a FR-024). -->
             <Border x:Name="PanelLista" Grid.Column="0" Padding="8">
                 <DockPanel>
                     <DockPanel.Resources>
@@ -60,11 +60,32 @@
                                Text="{x:Static local:VentanaPrincipalViewModel.AvisoSinInstantanea}"
                                Visibility="{Binding MostrarAvisoSinInstantanea, Converter={StaticResource Visible}}" />
 
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4" IsEnabled="{Binding Lista.Habilitada}">
+                        <TextBlock DockPanel.Dock="Left" Text="Buscar:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Text="{Binding Lista.TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Buscar" />
+                    </DockPanel>
+                    <CheckBox DockPanel.Dock="Top" Content="Solo del acervo" IsChecked="{Binding Lista.SoloAcervo}"
+                              IsEnabled="{Binding Lista.Habilitada}" Margin="0,0,0,4" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Lista.Mensaje}" Foreground="DarkRed" TextWrapping="Wrap" />
+                    <TextBlock DockPanel.Dock="Top" Text="Ningún proceso coincide." FontStyle="Italic" Margin="0,8,0,0"
+                               Visibility="{Binding Lista.SinCoincidencias, Converter={StaticResource Visible}}" />
+
                     <ListBox x:Name="ListaProcesos" AutomationProperties.Name="Procesos"
                              ItemsSource="{Binding Source={StaticResource ProcesosPorSeccion}}"
-                             SelectedItem="{Binding Lista.Seleccionado}"
+                             SelectedItem="{Binding Lista.Seleccionado}" IsSynchronizedWithCurrentItem="False"
                              IsEnabled="{Binding Lista.Habilitada}"
-                             DisplayMemberPath="Nombre" BorderThickness="0">
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- Casilla = marca de acervo (FR-022). -->
+                                    <CheckBox IsChecked="{Binding EnAcervo}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              AutomationProperties.Name="{Binding Nombre, StringFormat='En el acervo: {0}'}" />
+                                    <TextBlock Text="{Binding Nombre}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                         <ListBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
