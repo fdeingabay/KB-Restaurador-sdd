@@ -231,7 +231,7 @@ la cobertura con conteos hechos a mano.
 
 - [X] T087 [P] [US4] Implementar `KbRestaurador/Dominio/Cobertura.cs` (función pura)
 - [X] T088 [P] [US4] Implementar `KbRestaurador/Dominio/FiltroDeProcesos.cs` (función pura de filtrado que conserva orden)
-- [ ] T089 [US4] Implementar `KbRestaurador/Features/Curaduria/MarcarAcervo.cs`: `Resultado Ejecutar(int idProceso, bool presente)`; insertar o borrar la fila de `marca_acervo` en una transacción
+- [X] T089 [US4] Implementar `KbRestaurador/Features/Curaduria/MarcarAcervo.cs`: `Resultado Ejecutar(int idProceso, bool presente)`; insertar o borrar la fila de `marca_acervo` en una transacción
 - [ ] T090 [US4] Agregar a `KbRestaurador/Features/Curaduria/AbrirFicha.cs` y `FichaDeProceso.cs` la cobertura (con `Cobertura`) y la marca de acervo
 - [ ] T091 [US4] Completar `KbRestaurador/Features/Curaduria/ListarProcesos.cs` para que respete `textoBusqueda` y `soloAcervo` con `FiltroDeProcesos`, incluyendo la marca en cada elemento
 - [ ] T092 [US4] Actualizar la UI: campo "Buscar", casilla "Solo del acervo" y casilla de acervo por proceso en `KbRestaurador/UI/Principal/ListaProcesosViewModel.cs` y `MainWindow.xaml`; cobertura "M especímenes · A afirmaciones · S facetas sin datos" y casilla de acervo en el encabezado de `KbRestaurador/UI/Curaduria/FichaView.xaml`, recalculada tras cada guardado; si marcar o desmarcar devuelve `Falla`, muestra el mensaje y la casilla vuelve a mostrar lo guardado (FR-037)

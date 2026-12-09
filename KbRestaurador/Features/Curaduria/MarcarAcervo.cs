@@ -15,5 +15,27 @@ public sealed class MarcarAcervo
     }
 
     /// <returns>Éxito (también si ya estaba así), o Falla en español si el proceso no existe o no se pudo guardar.</returns>
-    public Resultado Ejecutar(int idProceso, bool presente) => throw new NotImplementedException();
+    public Resultado Ejecutar(int idProceso, bool presente)
+    {
+        var existe = _base.Leer(c =>
+        {
+            using var comando = c.CreateCommand();
+            comando.CommandText = "SELECT EXISTS (SELECT 1 FROM proceso WHERE id = $id)";
+            comando.Parameters.AddWithValue("$id", idProceso);
+            return Convert.ToInt64(comando.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 1;
+        });
+        if (!existe)
+            return Resultado.Falla("El proceso no está en los datos del Atlas.");
+
+        return _base.Guardar((c, t) =>
+        {
+            using var comando = c.CreateCommand();
+            comando.Transaction = t;
+            comando.CommandText = presente
+                ? "INSERT INTO marca_acervo (proceso_id) VALUES ($id) ON CONFLICT (proceso_id) DO NOTHING"
+                : "DELETE FROM marca_acervo WHERE proceso_id = $id";
+            comando.Parameters.AddWithValue("$id", idProceso);
+            comando.ExecuteNonQuery();
+        });
+    }
 }
