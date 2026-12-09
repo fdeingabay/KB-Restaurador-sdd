@@ -229,7 +229,7 @@ la cobertura con conteos hechos a mano.
 
 ### Implementation for User Story 4
 
-- [ ] T087 [P] [US4] Implementar `KbRestaurador/Dominio/Cobertura.cs` (función pura)
+- [X] T087 [P] [US4] Implementar `KbRestaurador/Dominio/Cobertura.cs` (función pura)
 - [ ] T088 [P] [US4] Implementar `KbRestaurador/Dominio/FiltroDeProcesos.cs` (función pura de filtrado que conserva orden)
 - [ ] T089 [US4] Implementar `KbRestaurador/Features/Curaduria/MarcarAcervo.cs`: `Resultado Ejecutar(int idProceso, bool presente)`; insertar o borrar la fila de `marca_acervo` en una transacción
 - [ ] T090 [US4] Agregar a `KbRestaurador/Features/Curaduria/AbrirFicha.cs` y `FichaDeProceso.cs` la cobertura (con `Cobertura`) y la marca de acervo
