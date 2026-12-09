@@ -97,6 +97,7 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
 
     private void MostrarFicha(int idProceso)
     {
+        Medicion.Medir("abrir ficha");
         var ficha = _crearFicha(idProceso);
         ficha.AcervoCambiado += (_, enAcervo) => Lista.MostrarAcervo(ficha.IdProceso, enAcervo);
         Contenido = ficha;

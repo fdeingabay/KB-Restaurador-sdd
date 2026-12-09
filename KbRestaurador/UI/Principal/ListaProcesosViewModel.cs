@@ -140,8 +140,10 @@ public sealed class ListaProcesosViewModel : ObservableBase
         get => _textoBusqueda;
         set
         {
-            if (Asignar(ref _textoBusqueda, value ?? ""))
-                Releer();
+            if (!Asignar(ref _textoBusqueda, value ?? ""))
+                return;
+            Medicion.Medir("buscar");
+            Releer();
         }
     }
 

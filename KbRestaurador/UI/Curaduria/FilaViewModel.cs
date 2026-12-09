@@ -187,6 +187,7 @@ public sealed class FilaViewModel : ObservableBase
         if (clasificacion is null)
             return;
 
+        Medicion.Medir("guardar afirmación");
         Fuente fuente = FuenteAtlas ? new Fuente.Atlas() : new Fuente.Criterio(Justificacion);
         var resultado = _guardar.Ejecutar(_idProceso, IdValor, clasificacion.Value, fuente);
         _informar(resultado.Mensaje);
