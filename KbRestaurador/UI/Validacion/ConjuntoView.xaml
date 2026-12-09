@@ -21,6 +21,11 @@
 
         <ListView ItemsSource="{Binding Obras}" SelectedItem="{Binding Seleccionada}" AutomationProperties.Name="Obras"
                   MouseDoubleClick="Lista_MouseDoubleClick">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Identificador}" />
+                </Style>
+            </ListView.ItemContainerStyle>
             <ListView.View>
                 <GridView>
                     <GridViewColumn Header="Identificador" DisplayMemberBinding="{Binding Identificador}" Width="200" />

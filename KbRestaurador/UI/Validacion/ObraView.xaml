@@ -28,6 +28,11 @@
             <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Source={StaticResource ProcesosPorSeccion}}"
                       SelectedItem="{Binding Proceso}" DisplayMemberPath="Nombre"
                       AutomationProperties.Name="Proceso dictaminado">
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Nombre}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
                 <ComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>

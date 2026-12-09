@@ -204,7 +204,7 @@ exactamente esos resultados, órdenes, explicaciones y resumen.
 - [X] T077 [US3] Implementar `KbRestaurador/UI/Validacion/ConjuntoViewModel.cs` y `ConjuntoView.xaml`: lista por identificador con proceso dictaminado; "Nueva obra", "Editar", "Borrar", "Ejecutar"; "Ejecutar" deshabilitado con el conjunto vacío y aviso "Hace falta al menos una obra"
 - [X] T078 [US3] Implementar `KbRestaurador/UI/Validacion/ObraViewModel.cs` y `ObraView.xaml`: identificador, proceso (lista del catálogo), y por vista → faceta casillas de los valores del vocabulario (sin `Unknown`, en orden de `filters`, con término español si lo hay); "Guardar" muestra los errores de FR-027 en español y no guarda; si el guardado devuelve `Falla`, muestra el mensaje y el formulario conserva lo escrito sin cerrarse (FR-037)
 - [X] T079 [US3] Implementar `KbRestaurador/UI/Validacion/ReporteViewModel.cs` y `ReporteView.xaml`: resumen arriba en `es-AR` ("Mismo proceso: 15 (75,0 %) · …"); por obra, identificador, proceso, resultado y explicación desplegable con puestos "1.º", típicos y posibles (incluidos 0 y 0) y descartados con cada observación, afirmación excluyente y fuente; nada se guarda
-- [ ] T080 [US3] Correr `dotnet test KbRestaurador/KbRestaurador.slnx` (T065 a T069 en verde sin modificarlos) y recorrer a mano el conjunto en la app
+- [X] T080 [US3] Correr `dotnet test KbRestaurador/KbRestaurador.slnx` (T065 a T069 en verde sin modificarlos) y recorrer a mano el conjunto en la app
 
 **Checkpoint**: tanda 2 completa: la base es medible.
 
