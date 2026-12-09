@@ -38,15 +38,28 @@ public sealed class EntornoIngesta : IDisposable
         }
 
         Ingerir = new Ingerir(Base, Almacen, _cliente, Reloj);
-        Estado = new EstadoIngesta(Base);
+        Estado = new EstadoIngesta(Base, Almacen);
     }
 
     public FakeTimeProvider Reloj { get; }
     public HandlerAtlasFalso Atlas { get; }
-    public BaseDeDatos Base { get; }
-    public AlmacenRecursos Almacen { get; }
-    public Ingerir Ingerir { get; }
-    public EstadoIngesta Estado { get; }
+    public BaseDeDatos Base { get; private set; }
+    public AlmacenRecursos Almacen { get; private set; }
+    public Ingerir Ingerir { get; private set; }
+    public EstadoIngesta Estado { get; private set; }
+
+    /// <summary>
+    /// Cierra la base y vuelve a abrir base y carpeta de recursos desde el disco, como al reabrir la
+    /// app; el Atlas falso y el reloj siguen siendo los mismos.
+    /// </summary>
+    public void Reabrir()
+    {
+        Base.Dispose();
+        Base = new BaseDeDatos(_temporal.Ruta);
+        Almacen = new AlmacenRecursos(RutaRecursos);
+        Ingerir = new Ingerir(Base, Almacen, _cliente, Reloj);
+        Estado = new EstadoIngesta(Base, Almacen);
+    }
     public string RutaRecursos { get; }
 
     public static string Reales => Path.Combine(AppContext.BaseDirectory, "Fixtures", "Atlas", "Reales");
@@ -72,6 +85,22 @@ public sealed class EntornoIngesta : IDisposable
     /// <summary>Corre la ingesta avanzando el reloj falso hasta que termina.</summary>
     public Task<FinDeIngesta> Ejecutar(CancellationToken? ct = null) =>
         Reloj.AvanzarHasta(Ingerir.Ejecutar(null, ct ?? TestContext.Current.CancellationToken));
+
+    /// <summary>Como <see cref="Ejecutar(CancellationToken?)"/>, registrando cada progreso informado.</summary>
+    public async Task<(FinDeIngesta Fin, List<ProgresoIngesta> Progresos)> EjecutarConProgreso()
+    {
+        var registro = new RegistroDeProgreso();
+        var fin = await Reloj.AvanzarHasta(Ingerir.Ejecutar(registro, TestContext.Current.CancellationToken));
+        return (fin, registro.Progresos);
+    }
+
+    /// <summary>Registra los progresos en el momento en que se informan (sin contexto de sincronización).</summary>
+    private sealed class RegistroDeProgreso : IProgress<ProgresoIngesta>
+    {
+        public List<ProgresoIngesta> Progresos { get; } = [];
+
+        public void Report(ProgresoIngesta value) => Progresos.Add(value);
+    }
 
     // ---- Consultas ----
 
