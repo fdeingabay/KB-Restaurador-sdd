@@ -14,5 +14,15 @@ public sealed class RetirarAfirmacion
         _base = baseDeDatos;
     }
 
-    public Resultado Ejecutar(int idProceso, int idValor) => throw new NotImplementedException();
+    /// <summary>Si el par ya estaba sin datos, no hace nada.</summary>
+    public Resultado Ejecutar(int idProceso, int idValor) =>
+        _base.Guardar((c, t) =>
+        {
+            using var comando = c.CreateCommand();
+            comando.Transaction = t;
+            comando.CommandText = "DELETE FROM afirmacion WHERE proceso_id = $proceso AND valor_id = $valor";
+            comando.Parameters.AddWithValue("$proceso", idProceso);
+            comando.Parameters.AddWithValue("$valor", idValor);
+            comando.ExecuteNonQuery();
+        });
 }
