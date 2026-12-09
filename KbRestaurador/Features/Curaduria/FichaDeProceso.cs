@@ -2,9 +2,19 @@ using KbRestaurador.Dominio;
 
 namespace KbRestaurador.Features.Curaduria;
 
-/// <summary>Ficha de un proceso (FR-014 a FR-020): encabezado y, por vista, sus facetas.</summary>
+/// <summary>
+/// Ficha de un proceso (FR-014 a FR-022): encabezado con cobertura y marca de acervo y, por vista,
+/// sus facetas.
+/// </summary>
 public sealed record FichaDeProceso(
-    int IdProceso, string Nombre, string Seccion, string Tipo, int M, IReadOnlyList<VistaDeFicha> Vistas);
+    int IdProceso,
+    string Nombre,
+    string Seccion,
+    string Tipo,
+    int M,
+    IReadOnlyList<VistaDeFicha> Vistas,
+    Cobertura Cobertura,
+    bool EnAcervo);
 
 /// <summary>Una vista con sus facetas, en el orden de FR-014.</summary>
 public sealed record VistaDeFicha(Vista Vista, IReadOnlyList<FacetaDeFicha> Facetas);

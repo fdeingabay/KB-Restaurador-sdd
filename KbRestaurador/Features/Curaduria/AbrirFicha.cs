@@ -94,7 +94,8 @@ public sealed class AbrirFicha
                     afirmaciones.GetValueOrDefault(v.Id))).ToList())).ToList()))
             .ToList();
 
-        return new FichaDeProceso(idProceso, nombre, seccion, tipo, borrador.M, vistas);
+        // Cobertura y marca de acervo: llegan con T090.
+        return new FichaDeProceso(idProceso, nombre, seccion, tipo, borrador.M, vistas, null!, false);
     }
 
     private static SqliteCommand Comando(SqliteConnection c, string sql, int idProceso)

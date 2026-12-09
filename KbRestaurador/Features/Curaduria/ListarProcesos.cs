@@ -5,8 +5,8 @@ namespace KbRestaurador.Features.Curaduria;
 /// <summary>Una sección con sus procesos, en el orden del catálogo.</summary>
 public sealed record SeccionDeLista(int Id, string Nombre, IReadOnlyList<ProcesoDeLista> Procesos);
 
-/// <summary>Un proceso de la lista.</summary>
-public sealed record ProcesoDeLista(int Id, string Nombre);
+/// <summary>Un proceso de la lista, con su marca de acervo (FR-022).</summary>
+public sealed record ProcesoDeLista(int Id, string Nombre, bool EnAcervo);
 
 /// <summary>Lista de procesos agrupada por sección, en el orden del catálogo (FR-024).</summary>
 public sealed class ListarProcesos
@@ -40,7 +40,7 @@ public sealed class ListarProcesos
             var idSeccion = lector.GetInt32(0);
             if (secciones.Count == 0 || secciones[^1].Id != idSeccion)
                 secciones.Add((idSeccion, lector.GetString(1), []));
-            secciones[^1].Procesos.Add(new ProcesoDeLista(lector.GetInt32(2), lector.GetString(3)));
+            secciones[^1].Procesos.Add(new ProcesoDeLista(lector.GetInt32(2), lector.GetString(3), false));
         }
 
         return (IReadOnlyList<SeccionDeLista>)secciones.Select(s => new SeccionDeLista(s.Id, s.Nombre, s.Procesos)).ToList();

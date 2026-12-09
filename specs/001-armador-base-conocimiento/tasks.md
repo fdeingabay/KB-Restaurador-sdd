@@ -225,7 +225,7 @@ la cobertura con conteos hechos a mano.
 - [X] T083 [P] [US4] Escribir `KbRestaurador/Tests/Features/Curaduria/AcervoYBusquedaTests.cs`: marcar N procesos con `MarcarAcervo` y listar con `soloAcervo = true` muestra exactamente esos N (AC-28); desmarcar uno muestra N − 1 sin él (AC-29); buscar un fragmento muestra exactamente los procesos que lo contienen sin distinguir mayúsculas (AC-30); la marca sobrevive a reabrir la base; con `FallarGuardadosEn("marca_acervo")`, marcar y desmarcar devuelven `Falla` con un mensaje en español y, al reabrir la base, la marca sigue igual (FR-037)
 - [X] T084 [P] [US4] Escribir `KbRestaurador/Tests/Features/Curaduria/CoberturaEnFichaTests.cs`: `AbrirFicha` devuelve la cobertura de conteos hechos a mano y la marca de acervo; tras pasar un par de típico a posible y a sin datos la cobertura refleja cada estado (AC-23, AC-27)
 - [X] T085 [P] [US4] Escribir `KbRestaurador/Tests/Rendimiento/RendimientoTests.cs`: base completa armada con `Ingerir` sobre los fixtures reales (`HandlerAtlasFalso`), los 1260 pares clasificados con `GuardarAfirmacion` y 20 obras con `GuardarObra`; 100 repeticiones de `ListarProcesos` con texto, `AbrirFicha` y `GuardarAfirmacion` sobre procesos distintos; falla si el p95 de alguna operación es ≥ 500 ms (research R-11)
-- [ ] T086 [US4] Ver fallar T081 a T085
+- [X] T086 [US4] Ver fallar T081 a T085
 
 ### Implementation for User Story 4
 
