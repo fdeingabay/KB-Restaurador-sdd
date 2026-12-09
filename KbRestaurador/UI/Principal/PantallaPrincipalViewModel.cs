@@ -1,4 +1,5 @@
 using System.Globalization;
+using KbRestaurador.Features.Atribucion;
 using KbRestaurador.Features.Ingesta;
 using KbRestaurador.UI.Comun;
 
@@ -11,10 +12,6 @@ namespace KbRestaurador.UI.Principal;
 /// </summary>
 public sealed class PantallaPrincipalViewModel : ObservableBase
 {
-    public const string Fuente = "Graphics Atlas — Image Permanence Institute (IPI)";
-    public const string AvisoDeCopyright = "Copyright © Rochester Institute of Technology. All Rights Reserved.";
-    public const string Direccion = "https://www.rit.edu/ipi/graphicsatlas/";
-
     private readonly EstadoIngesta _estado;
     private readonly Ingerir _ingerir;
     private readonly CancellationToken _cierre;
@@ -24,8 +21,11 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
     private bool _descargando;
     private string? _mensaje;
 
-    public PantallaPrincipalViewModel(EstadoIngesta estado, Ingerir ingerir, CancellationToken cierre)
+    public PantallaPrincipalViewModel(
+        EstadoIngesta estado, Ingerir ingerir, LeerAtribucion leerAtribucion, CancellationToken cierre)
     {
+        ArgumentNullException.ThrowIfNull(leerAtribucion);
+        Atribucion = leerAtribucion.Ejecutar();
         _estado = estado;
         _ingerir = ingerir;
         _cierre = cierre;
@@ -37,6 +37,9 @@ public sealed class PantallaPrincipalViewModel : ObservableBase
     public event EventHandler? InstantaneaCompletada;
 
     public ComandoRelevo Descargar { get; }
+
+    /// <summary>Fuente, aviso y dirección del Atlas (FR-034).</summary>
+    public Atribucion Atribucion { get; }
 
     public bool HayInstantaneaCompleta
     {

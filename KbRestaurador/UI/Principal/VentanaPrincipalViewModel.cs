@@ -1,3 +1,4 @@
+using KbRestaurador.Features.Curaduria;
 using KbRestaurador.Features.Ingesta;
 using KbRestaurador.UI.Comun;
 using KbRestaurador.UI.Curaduria;
@@ -21,12 +22,15 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
     private bool _hayInstantaneaCompleta;
 
     /// <param name="crearFicha">Abre la ficha de un proceso (guarda que fue la última abierta).</param>
+    /// <param name="inicio">Qué se muestra al iniciar: la última ficha abierta o la principal (FR-025).</param>
     public VentanaPrincipalViewModel(
         PantallaPrincipalViewModel principal,
         ListaProcesosViewModel lista,
         EstadoIngesta estado,
-        Func<int, FichaViewModel> crearFicha)
+        Func<int, FichaViewModel> crearFicha,
+        PantallaDeInicio inicio)
     {
+        ArgumentNullException.ThrowIfNull(inicio);
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(lista);
         ArgumentNullException.ThrowIfNull(estado);
@@ -40,7 +44,10 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
         _principal.InstantaneaCompletada += (_, _) => Actualizar();
         Lista.ProcesoElegido += (_, idProceso) => MostrarFicha(idProceso);
         Actualizar();
-        MostrarPrincipal();
+        if (inicio is PantallaDeInicio.Ficha ficha)
+            MostrarFicha(ficha.IdProceso);
+        else
+            MostrarPrincipal();
     }
 
     public ListaProcesosViewModel Lista { get; }
