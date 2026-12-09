@@ -178,7 +178,7 @@ public class ReglaDeDecisionTests
             Obra(1, 3101, 701));
 
         Assert.Equal(TipoDeResultado.Incompatible, resultado.Resultado);
-        Assert.Equal(["2 Dos T[] P[]"], ConjuntoAc37.DescribirCandidatos(resultado));
+        Assert.Equal(["1 Dos T[] P[]"], ConjuntoAc37.DescribirCandidatos(resultado));
         Assert.Equal(["Uno: V3101 excluyente (criterio)"], ConjuntoAc37.DescribirDescartados(resultado));
     }
 
