@@ -220,7 +220,7 @@ la cobertura con conteos hechos a mano.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T081 [P] [US4] Escribir `KbRestaurador/Tests/Dominio/CoberturaTests.cs`: E = M; A = afirmaciones del proceso (típico, posible o excluyente); facetas sin datos = 9 − facetas con ≥ 1 afirmación; con 0 afirmaciones, 9 (AC-27, FR-021)
+- [X] T081 [P] [US4] Escribir `KbRestaurador/Tests/Dominio/CoberturaTests.cs`: E = M; A = afirmaciones del proceso (típico, posible o excluyente); facetas sin datos = 9 − facetas con ≥ 1 afirmación; con 0 afirmaciones, 9 (AC-27, FR-021)
 - [ ] T082 [P] [US4] Escribir `KbRestaurador/Tests/Dominio/FiltroDeProcesosTests.cs`: texto vacío → todos; fragmento con `Contains(…, StringComparison.OrdinalIgnoreCase)` (AC-30); solo acervo → solo marcados (AC-28); combinados → intersección; se conserva sección y orden de catálogo; sin coincidencias → lista vacía sin error (FR-024)
 - [ ] T083 [P] [US4] Escribir `KbRestaurador/Tests/Features/Curaduria/AcervoYBusquedaTests.cs`: marcar N procesos con `MarcarAcervo` y listar con `soloAcervo = true` muestra exactamente esos N (AC-28); desmarcar uno muestra N − 1 sin él (AC-29); buscar un fragmento muestra exactamente los procesos que lo contienen sin distinguir mayúsculas (AC-30); la marca sobrevive a reabrir la base; con `FallarGuardadosEn("marca_acervo")`, marcar y desmarcar devuelven `Falla` con un mensaje en español y, al reabrir la base, la marca sigue igual (FR-037)
 - [ ] T084 [P] [US4] Escribir `KbRestaurador/Tests/Features/Curaduria/CoberturaEnFichaTests.cs`: `AbrirFicha` devuelve la cobertura de conteos hechos a mano y la marca de acervo; tras pasar un par de típico a posible y a sin datos la cobertura refleja cada estado (AC-23, AC-27)
