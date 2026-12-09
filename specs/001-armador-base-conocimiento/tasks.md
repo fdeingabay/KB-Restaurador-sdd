@@ -158,7 +158,7 @@ figura como sin datos y no hay excluyentes que no se hayan cargado.
 ### Implementation for User Story 2
 
 - [X] T051 [P] [US2] Implementar `KbRestaurador/Dominio/Clasificacion.cs` (`Tipico`, `Posible`, `Excluyente`; "sin datos" es la ausencia) y `KbRestaurador/Dominio/Fuente.cs` (`Atlas` | `Criterio(string? Justificacion)`), de modo que una afirmación sin fuente no compile
-- [ ] T052 [P] [US2] Implementar `KbRestaurador/Dominio/Borrador.cs` (N de M por valor, función pura)
+- [X] T052 [P] [US2] Implementar `KbRestaurador/Dominio/Borrador.cs` (N de M por valor, función pura)
 - [X] T053 [P] [US2] Implementar `KbRestaurador/Dominio/ValidacionAfirmacion.cs` y `KbRestaurador/Dominio/TerminoEspanol.cs` (`EsVocabulario(nombre)` con `string.Equals(nombre, "Unknown", StringComparison.Ordinal)`; normalización de término)
 - [ ] T054 [US2] Implementar `KbRestaurador/Features/Vocabulario/GuardarTermino.cs`: `Resultado Ejecutar(int idValor, string? termino)`; vacío o espacios borra la fila; si no, `INSERT … ON CONFLICT DO UPDATE` con el texto tal como se escribió
 - [ ] T055 [US2] Implementar `KbRestaurador/Features/Curaduria/FichaDeProceso.cs` (tipos) y `KbRestaurador/Features/Curaduria/AbrirFicha.cs`: lee proceso, facetas según `TablaDeFacetas`, valores del vocabulario por `orden`, términos, N con `Borrador` y afirmaciones; en la misma llamada guarda `sesion('ultimo_proceso', id)` en su propia transacción
