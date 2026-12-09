@@ -94,8 +94,11 @@ public sealed class AbrirFicha
                     afirmaciones.GetValueOrDefault(v.Id))).ToList())).ToList()))
             .ToList();
 
-        // Cobertura y marca de acervo: llegan con T090.
-        return new FichaDeProceso(idProceso, nombre, seccion, tipo, borrador.M, vistas, null!, false);
+        var facetaDe = valores.ToDictionary(v => v.Id, v => v.IdFaceta);
+        var cobertura = Cobertura.Calcular(borrador.M, afirmaciones.Keys.Select(v => facetaDe[v]).ToList());
+        var enAcervo = Filas(c, "SELECT 1 FROM marca_acervo WHERE proceso_id = $proceso", idProceso, l => true).Count > 0;
+
+        return new FichaDeProceso(idProceso, nombre, seccion, tipo, borrador.M, vistas, cobertura, enAcervo);
     }
 
     private static SqliteCommand Comando(SqliteConnection c, string sql, int idProceso)
