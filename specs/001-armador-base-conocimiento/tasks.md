@@ -261,7 +261,7 @@ arranca en N, que no repide ninguno y que el total final coincide.
 - [X] T098 [US5] Completar `KbRestaurador/Features/Ingesta/EstadoIngesta.cs`: `EnCurso(COUNT(recurso), total)` con total = 2 + valores de `filters` cuando ese recurso está guardado
 - [X] T099 [US5] Completar `KbRestaurador/Features/Ingesta/Ingerir.cs`: si hay instantánea `en_curso`, limpia con `AlmacenRecursos.Limpiar`, revalida desde disco los recursos con fila y pide solo los que faltan; informa `ProgresoIngesta` por `IProgress` tras cada pedido (FR-006, FR-008, research R-06)
 - [X] T100 [US5] Actualizar `KbRestaurador/UI/Principal/PantallaPrincipalViewModel.cs` y `PantallaPrincipalView.xaml`: en curso o cortada, botón "Retomar descarga" y progreso "N de T recursos" ("N recursos" mientras T no se conoce), también al reabrir la app con la ingesta sin completar (FR-008)
-- [ ] T101 [US5] Correr `dotnet test KbRestaurador/KbRestaurador.slnx`: T094 a T096 y los de US1 en verde sin modificarlos
+- [X] T101 [US5] Correr `dotnet test KbRestaurador/KbRestaurador.slnx`: T094 a T096 y los de US1 en verde sin modificarlos
 
 **Checkpoint**: tanda 3 completa: las cinco historias funcionan.
 
