@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:KbRestaurador.UI.Principal"
+        xmlns:curaduria="clr-namespace:KbRestaurador.UI.Curaduria"
         Title="KB Restaurador"
         Width="1200" Height="800" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterScreen">
@@ -11,6 +12,9 @@
              se agregan con cada historia. -->
         <DataTemplate DataType="{x:Type local:PantallaPrincipalViewModel}">
             <local:PantallaPrincipalView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type curaduria:FichaViewModel}">
+            <curaduria:FichaView />
         </DataTemplate>
     </Window.Resources>
 

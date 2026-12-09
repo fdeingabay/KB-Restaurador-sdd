@@ -5,7 +5,9 @@ using System.Windows.Markup;
 using KbRestaurador.Externos.Atlas;
 using KbRestaurador.Features.Curaduria;
 using KbRestaurador.Features.Ingesta;
+using KbRestaurador.Features.Vocabulario;
 using KbRestaurador.Infrastructure;
+using KbRestaurador.UI.Curaduria;
 using KbRestaurador.UI.Principal;
 using Microsoft.Data.Sqlite;
 
@@ -63,7 +65,17 @@ public partial class App : Application
 
         var principal = new PantallaPrincipalViewModel(estadoIngesta, ingerir, _cierre.Token);
         var lista = new ListaProcesosViewModel(new ListarProcesos(_base));
-        MainWindow = new MainWindow { DataContext = new VentanaPrincipalViewModel(principal, lista, estadoIngesta) };
+        var abrirFicha = new AbrirFicha(_base);
+        var guardarAfirmacion = new GuardarAfirmacion(_base);
+        var retirarAfirmacion = new RetirarAfirmacion(_base);
+        var guardarTermino = new GuardarTermino(_base);
+        FichaViewModel CrearFicha(int idProceso) =>
+            new(abrirFicha.Ejecutar(idProceso), guardarAfirmacion, retirarAfirmacion, guardarTermino);
+
+        MainWindow = new MainWindow
+        {
+            DataContext = new VentanaPrincipalViewModel(principal, lista, estadoIngesta, CrearFicha),
+        };
         // Cerrar la ventana durante una ingesta la corta: termina como Cortada y conserva lo guardado.
         MainWindow.Closing += (_, _) => _cierre.Cancel();
         MainWindow.Show();

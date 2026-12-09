@@ -1,5 +1,6 @@
 using KbRestaurador.Features.Ingesta;
 using KbRestaurador.UI.Comun;
+using KbRestaurador.UI.Curaduria;
 
 namespace KbRestaurador.UI.Principal;
 
@@ -14,21 +15,30 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
 
     private readonly PantallaPrincipalViewModel _principal;
     private readonly EstadoIngesta _estado;
+    private readonly Func<int, FichaViewModel> _crearFicha;
 
     private object? _contenido;
     private bool _hayInstantaneaCompleta;
 
-    public VentanaPrincipalViewModel(PantallaPrincipalViewModel principal, ListaProcesosViewModel lista, EstadoIngesta estado)
+    /// <param name="crearFicha">Abre la ficha de un proceso (guarda que fue la última abierta).</param>
+    public VentanaPrincipalViewModel(
+        PantallaPrincipalViewModel principal,
+        ListaProcesosViewModel lista,
+        EstadoIngesta estado,
+        Func<int, FichaViewModel> crearFicha)
     {
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(lista);
         ArgumentNullException.ThrowIfNull(estado);
+        ArgumentNullException.ThrowIfNull(crearFicha);
         _principal = principal;
         _estado = estado;
+        _crearFicha = crearFicha;
         Lista = lista;
         IrAInicio = new ComandoRelevo(MostrarPrincipal);
 
         _principal.InstantaneaCompletada += (_, _) => Actualizar();
+        Lista.ProcesoElegido += (_, idProceso) => MostrarFicha(idProceso);
         Actualizar();
         MostrarPrincipal();
     }
@@ -62,6 +72,12 @@ public sealed class VentanaPrincipalViewModel : ObservableBase
     {
         HayInstantaneaCompleta = _estado.Leer() is EstadoDeIngesta.Completa;
         Lista.Recargar(HayInstantaneaCompleta);
+    }
+
+    private void MostrarFicha(int idProceso)
+    {
+        Contenido = _crearFicha(idProceso);
+        Lista.Marcar(idProceso);
     }
 
     private void MostrarPrincipal()

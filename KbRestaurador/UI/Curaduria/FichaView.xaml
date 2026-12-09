@@ -1,0 +1,107 @@
+<UserControl x:Class="KbRestaurador.UI.Curaduria.FichaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,16,16" Grid.IsSharedSizeScope="True">
+            <TextBlock Text="{Binding Nombre}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Ubicacion}" Foreground="DimGray" Margin="0,2,0,0" />
+            <TextBlock Text="{Binding Especimenes}" Margin="0,2,0,0" />
+            <TextBlock Text="{Binding Mensaje}" Foreground="DarkRed" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+            <ItemsControl ItemsSource="{Binding Vistas}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,20,0,0">
+                            <TextBlock Text="{Binding Nombre}" FontSize="18" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding Facetas}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,12,0,0">
+                                            <TextBlock FontWeight="SemiBold">
+                                                <Run Text="{Binding NombreEspanol, Mode=OneWay}" />
+                                                <Run Text=" · " Foreground="Gray" />
+                                                <Run Text="{Binding NombreAtlas, Mode=OneWay}" Foreground="DimGray" />
+                                            </TextBlock>
+
+                                            <Grid Margin="0,4,0,2" TextElement.Foreground="Gray">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition SharedSizeGroup="Valor" />
+                                                    <ColumnDefinition SharedSizeGroup="Espanol" />
+                                                    <ColumnDefinition SharedSizeGroup="Especimenes" />
+                                                    <ColumnDefinition SharedSizeGroup="Clasificacion" />
+                                                    <ColumnDefinition SharedSizeGroup="Fuente" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Valor (Atlas)" MinWidth="200" Margin="0,0,12,0" />
+                                                <TextBlock Grid.Column="1" Text="Término en español" MinWidth="180" Margin="0,0,12,0" />
+                                                <TextBlock Grid.Column="2" Text="Especímenes" MinWidth="90" Margin="0,0,12,0" />
+                                                <TextBlock Grid.Column="3" Text="Clasificación" MinWidth="120" Margin="0,0,12,0" />
+                                                <TextBlock Grid.Column="4" Text="Fuente" MinWidth="160" />
+                                            </Grid>
+
+                                            <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Margin="0,1">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition SharedSizeGroup="Valor" />
+                                                                    <ColumnDefinition SharedSizeGroup="Espanol" />
+                                                                    <ColumnDefinition SharedSizeGroup="Especimenes" />
+                                                                    <ColumnDefinition SharedSizeGroup="Clasificacion" />
+                                                                    <ColumnDefinition SharedSizeGroup="Fuente" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="{Binding NombreAtlas}" VerticalAlignment="Center"
+                                                                           MinWidth="200" Margin="0,0,12,0" />
+                                                                <TextBox Grid.Column="1" Text="{Binding Termino}" MinWidth="180" Margin="0,0,12,0"
+                                                                         KeyDown="Termino_KeyDown"
+                                                                         AutomationProperties.Name="{Binding NombreAtlas, StringFormat='Término en español de {0}'}" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding Especimenes}" VerticalAlignment="Center"
+                                                                           MinWidth="90" Margin="0,0,12,0" />
+                                                                <ComboBox Grid.Column="3" MinWidth="120" Margin="0,0,12,0"
+                                                                          ItemsSource="{Binding OpcionesDeClasificacion}"
+                                                                          SelectedItem="{Binding ClasificacionElegida}"
+                                                                          DisplayMemberPath="Texto"
+                                                                          AutomationProperties.Name="{Binding NombreAtlas, StringFormat='Clasificación de {0}'}" />
+                                                                <TextBlock Grid.Column="4" Text="{Binding FuenteVigente}" ToolTip="{Binding JustificacionVigente}"
+                                                                           VerticalAlignment="Center" MinWidth="160" />
+                                                            </Grid>
+
+                                                            <!-- Panel de fuente (FR-018, FR-020): precargado con la vigente; sin fuente no se guarda. -->
+                                                            <Border Visibility="{Binding PanelAbierto, Converter={StaticResource Visible}}"
+                                                                    Background="#FFF7F7F2" BorderBrush="LightGray" BorderThickness="1"
+                                                                    Padding="8" Margin="0,4,0,6">
+                                                                <WrapPanel>
+                                                                    <TextBlock Text="Fuente:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <RadioButton Content="Atlas" IsChecked="{Binding FuenteAtlas}" Margin="0,0,12,0" />
+                                                                        <RadioButton Content="Criterio del restaurador" IsChecked="{Binding FuenteCriterio}"
+                                                                                     Margin="0,0,12,0" />
+                                                                    </StackPanel>
+                                                                    <TextBox Text="{Binding Justificacion, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                                                                             IsEnabled="{Binding FuenteCriterio}" Margin="0,0,12,0"
+                                                                             ToolTip="Justificación (opcional)"
+                                                                             AutomationProperties.Name="Justificación" />
+                                                                    <Button Content="Guardar" Command="{Binding GuardarClasificacion}" Padding="12,2"
+                                                                            Margin="0,0,8,0" />
+                                                                    <Button Content="Cancelar" Command="{Binding Cancelar}" Padding="12,2" />
+                                                                </WrapPanel>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

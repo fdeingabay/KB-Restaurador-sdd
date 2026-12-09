@@ -4,7 +4,11 @@ using KbRestaurador.UI.Comun;
 namespace KbRestaurador.UI.Principal;
 
 /// <summary>Un proceso de la lista, con su sección para agruparlo en la vista.</summary>
-public sealed record ElementoDeLista(int Id, string Nombre, string Seccion);
+public sealed record ElementoDeLista(int Id, string Nombre, string Seccion)
+{
+    /// <summary>El nombre, que también es lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => Nombre;
+}
 
 /// <summary>
 /// Lista de procesos del panel izquierdo, agrupada por sección en el orden del catálogo (FR-024).
