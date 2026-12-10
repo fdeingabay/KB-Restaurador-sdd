@@ -117,6 +117,9 @@ public sealed class FilaViewModel : ObservableBase
         }
     }
 
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => NombreAtlas;
+
     /// <summary>El par tiene una afirmación guardada (típico, posible o excluyente).</summary>
     public bool TieneAfirmacion => _vigente is not null;
 

@@ -93,10 +93,18 @@ public sealed class ObraViewModel : ObservableBase
 }
 
 /// <summary>Una vista del formulario.</summary>
-public sealed record VistaDeObraViewModel(string Nombre, IReadOnlyList<FacetaDeObraViewModel> Facetas);
+public sealed record VistaDeObraViewModel(string Nombre, IReadOnlyList<FacetaDeObraViewModel> Facetas)
+{
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => Nombre;
+}
 
 /// <summary>Una faceta con sus casillas.</summary>
-public sealed record FacetaDeObraViewModel(string Titulo, IReadOnlyList<CasillaDeValor> Valores);
+public sealed record FacetaDeObraViewModel(string Titulo, IReadOnlyList<CasillaDeValor> Valores)
+{
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => Titulo;
+}
 
 /// <summary>Casilla de un valor del vocabulario: término del Atlas y, si se cargó, el español.</summary>
 public sealed class CasillaDeValor : ObservableBase
@@ -113,6 +121,9 @@ public sealed class CasillaDeValor : ObservableBase
     public int Id { get; }
 
     public string Texto { get; }
+
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => Texto;
 
     public bool Marcada
     {

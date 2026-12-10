@@ -139,10 +139,18 @@ public sealed class FichaViewModel : ObservableBase
 }
 
 /// <summary>Una vista con sus facetas.</summary>
-public sealed record VistaViewModel(string Nombre, IReadOnlyList<FacetaViewModel> Facetas);
+public sealed record VistaViewModel(string Nombre, IReadOnlyList<FacetaViewModel> Facetas)
+{
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => Nombre;
+}
 
 /// <summary>Una faceta con su nombre en español y el del Atlas.</summary>
-public sealed record FacetaViewModel(string NombreEspanol, string NombreAtlas, IReadOnlyList<FilaViewModel> Filas);
+public sealed record FacetaViewModel(string NombreEspanol, string NombreAtlas, IReadOnlyList<FilaViewModel> Filas)
+{
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => $"{NombreEspanol} · {NombreAtlas}";
+}
 
 /// <summary>Una opción de la columna Clasificación; "Sin datos" no tiene valor.</summary>
 public sealed record OpcionClasificacion(string Texto, Clasificacion? Valor)

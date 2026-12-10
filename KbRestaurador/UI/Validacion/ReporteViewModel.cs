@@ -67,6 +67,9 @@ public sealed record ObraDelReporte(
     string Identificador, string Proceso, string Resultado, IReadOnlyList<string> Candidatos, IReadOnlyList<string> Descartados)
 {
     public bool HayCandidatos => Candidatos.Count > 0;
+    /// <summary>Lo que leen la accesibilidad y los lectores de pantalla.</summary>
+    public override string ToString() => $"{Identificador}: {Resultado}";
+
 
     public bool HayDescartados => Descartados.Count > 0;
 
