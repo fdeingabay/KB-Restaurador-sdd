@@ -110,11 +110,29 @@ Cada uno con la aplicación publicada (`publish/KbRestaurador.exe`), salvo que s
 
    | Dato | Valor |
    |---|---|
-   | Máquina | *(restaurador / referencia)* |
-   | CPU | *(completar)* |
-   | RAM | *(completar)* |
-   | Disco | *(completar: SSD/HDD)* |
-   | Windows | *(completar)* |
+   | Máquina | Referencia (no es la del restaurador) |
+   | CPU | No informado |
+   | RAM | No informado |
+   | Disco | No informado |
+   | Windows | No informado |
+
+   Medición del 2026-12-10: resultado informado como correcto (p95 < 500 ms); no se registraron
+   los valores de p95 ni las características de la máquina, y no está confirmado que sean iguales
+   o menores que las del restaurador.
 
    Si no es la del restaurador, debe ser de características iguales o menores (pedir sus datos
    antes de medir).
+
+## Registro de los escenarios manuales
+
+Ejecución con `publish/KbRestaurador.exe`, 2026-12-09 y 2026-12-10.
+
+| Escenario | Resultado |
+|---|---|
+| M-1 | Bien, incluida la ingesta real del paso 3. |
+| M-2 | Bien: se detuvo con el aviso, al reabrir mostró el progreso y "Retomar descarga", y al retomar siguió desde N hasta el total. |
+| M-3 | Bien: ficha con 3 vistas y "N de 31"; reabre la misma ficha tras cerrar o terminar el proceso; textos visibles en español salvo nombres y atribución del Atlas (se corrigieron los nombres accesibles, `c7c97b3`). |
+| M-4 | Bien: abrió sin pedir elevación en una máquina sin .NET, en 3 s; Smart App Control no lo bloqueó; el respaldo restaurado vuelve a sus datos. |
+| M-5 | Bien: sin red funciona todo salvo la ingesta; 0 conexiones TCP durante el uso. |
+| M-6 | Bien: carpeta sin escritura con su mensaje y sin crear nada; segunda instancia con "La aplicación ya está abierta." |
+| M-7 | Informado como bien en una máquina de referencia; ver la nota del paso 4. |
