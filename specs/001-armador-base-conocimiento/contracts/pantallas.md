@@ -30,7 +30,7 @@ reglas de negocio (constitución VII): muestra lo que devuelven los casos de uso
 - Sin instantánea: botón "Descargar datos del Atlas". En curso o cortada: "Retomar descarga" y
   progreso "N de T recursos" ("N recursos" mientras T no se conoce). Completa: fecha de la
   instantánea; el botón no existe (AC-57).
-- Mensajes: corte → "Se cortó la descarga: … Podés retomarla cuando quieras." Interrupción →
+- Mensajes: corte → "Se cortó la descarga: … Podés volver a iniciarla cuando quieras." Interrupción →
   "La descarga se interrumpió: <dato>. Se descartó lo descargado." Ninguno usa términos técnicos
   (constitución V); el detalle técnico (código HTTP, ruta JSON) va entre paréntesis al final.
 
